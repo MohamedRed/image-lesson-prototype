@@ -6,7 +6,7 @@ usage() {
 Capture Liive Ride Android screenshots from a connected emulator/device.
 
 Usage:
-  android/scripts/capture-liive-ride-screenshots.sh [--serial SERIAL] [--out DIR] [--skip-build]
+  android/scripts/capture-liive-ride-screenshots.sh [--serial SERIAL] [--out DIR] [--skip-build] [--reference-flow]
 
 Environment:
   ADB      adb binary to use. Defaults to adb on PATH.
@@ -14,6 +14,8 @@ Environment:
 
 The script installs the debug app by default, clears app state, drives:
 destination -> options -> pool matching -> enroute -> complete, and writes PNGs.
+--reference-flow requires a disposable emulator with the offline debug build.
+It captures all eight reference states including a mock payment and SOS cancellation.
 USAGE
 }
 
@@ -26,6 +28,7 @@ ACTIVITY="com.liive.ride/.MainActivity"
 OUT_DIR="${TMPDIR:-/tmp}/liive-ride-screenshots"
 SERIAL="${ANDROID_SERIAL:-}"
 SKIP_BUILD=0
+REFERENCE_FLOW=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -39,6 +42,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-build)
       SKIP_BUILD=1
+      shift
+      ;;
+    --reference-flow)
+      REFERENCE_FLOW=1
       shift
       ;;
     -h|--help)
@@ -112,7 +119,7 @@ PY
 find_text_xy() {
   local dump="$1"
   local needle="$2"
-  python3 - "$dump" "$needle" <<'PY'
+  python3 - "$dump" "$needle" "$REFERENCE_FLOW" <<'PY'
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -124,7 +131,9 @@ for node in root.iter("node"):
         node.attrib.get("text", ""),
         node.attrib.get("content-desc", ""),
     ]
-    if any(needle in value.lower() for value in haystacks):
+    if node.get("package") != "com.liive.ride":
+        continue
+    if any((needle == value.lower() if sys.argv[3] == "1" else needle in value.lower()) for value in haystacks):
         match = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
         if match:
             x1, y1, x2, y2 = map(int, match.groups())
@@ -157,8 +166,17 @@ tap_text() {
     echo "Could not find tappable text/content-desc containing '$needle'." >&2
     exit 1
   fi
-  adb_device shell input tap $xy
+  local x y
+  read -r x y <<< "$xy"
+  adb_device shell input tap "$x" "$y"
 }
+
+if [[ "$REFERENCE_FLOW" == 1 ]]; then
+  if [[ "$SERIAL" != emulator-* || "$(adb_device shell getprop ro.kernel.qemu | tr -d '\r')" != 1 ]]; then
+    echo "Reference capture requires an Android emulator." >&2
+    exit 1
+  fi
+fi
 
 wait_for_boot
 
@@ -166,10 +184,56 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
   (cd "$ANDROID_DIR" && "$GRADLE" :app:installDebug --no-daemon --console=plain)
 fi
 
-adb_device shell pm clear "$PACKAGE" >/dev/null
+if [[ "$REFERENCE_FLOW" == 0 ]]; then
+  adb_device shell pm clear "$PACKAGE" >/dev/null
+fi
 adb_device shell am start -n "$ACTIVITY" >/dev/null
 wait_for_text "Where to?"
 capture "01-destination"
+
+if [[ "$REFERENCE_FLOW" == 1 ]]; then
+  await_ride() {
+    python3 "$SCRIPT_DIR/ride-reference.py" wait "$ADB" "$SERIAL" "$@"
+  }
+
+  select_pool() {
+    tap_text "Union Square"
+    tap_text "Pool"
+    wait_for_text 'Confirm Pickup · $9.50'
+  }
+
+  select_pool
+  capture "02-options-pool"
+  tap_text 'Confirm Pickup · $9.50'
+  await_ride Matching
+  sleep 0.6
+  capture "03-matching"
+  await_ride Enroute 0.34
+  capture "04-enroute-compact"
+  await_ride Enroute 0.75
+  capture "05-enroute-expanded"
+  await_ride Complete
+  wait_for_text 'Pay $9.50'
+  capture "06-payment"
+  tap_text 'Pay $9.50'
+  wait_for_text "Thanks for riding"
+  capture "07-receipt"
+
+  tap_text "Done"
+  select_pool
+  tap_text 'Confirm Pickup · $9.50'
+  await_ride Enroute
+  tap_text "Emergency SOS"
+  wait_for_text "Emergency Alert"
+  capture "08-sos-confirmation"
+  tap_text "Cancel"
+  dump_ui "$OUT_DIR/ui.xml"
+  if [[ -n "$(find_text_xy "$OUT_DIR/ui.xml" "Emergency Alert")" ]]; then
+    echo "SOS panel was still visible after cancellation." >&2
+    exit 1
+  fi
+  exit 0
+fi
 
 tap_text "Union Square"
 wait_for_text "Choose your ride"

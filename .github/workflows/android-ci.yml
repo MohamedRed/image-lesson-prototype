@@ -23,6 +23,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  android-reference-flow:
+    if: github.event_name == 'workflow_dispatch'
+    needs: android-build-and-unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: liive-ride-debug-apk
+          path: ${{ runner.temp }}/ride-apk
+      - name: Capture the offline Pool flow on Android 13
+        run: bash android/ci/capture-reference-flow.sh
+      - name: Upload emulator captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liive-ride-android-screenshots
+          path: ${{ runner.temp }}/ride-flow/*.png
+          if-no-files-found: warn
+
   android-build-and-unit-tests:
     name: Android Build and Unit Tests
     runs-on: ubuntu-latest
