@@ -19,7 +19,7 @@ ANDROID_I_WANT_MY_TCG=yes emulator @liive_ride -port 5554 -no-window -no-audio -
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
 
-for _ in {1..300}; do
+for attempt in {1..300}; do
   if ! kill -0 "$emulator_pid" 2>/dev/null; then
     grep -Ei 'error|fatal|acceleration' "$RUNNER_TEMP/ride-emulator.log" | tail -10 >&2
     exit 1
@@ -27,8 +27,8 @@ for _ in {1..300}; do
   if [[ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then
     break
   fi
-  if (( _ % 30 == 0 )); then
-    echo "Waiting for software Android boot ($(( _ * 2 ))s)"
+  if (( attempt % 30 == 0 )); then
+    echo "Waiting for software Android boot ($(( attempt * 2 ))s)"
   fi
   sleep 2
 done
