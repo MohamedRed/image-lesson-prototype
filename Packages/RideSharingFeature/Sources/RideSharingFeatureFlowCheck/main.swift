@@ -5,6 +5,7 @@ import RideSharingFeature
 struct RideSharingFeatureFlowCheck {
     @MainActor
     static func main() async throws {
+        try checkReferenceFlow()
         let suiteName = "RideSharingFeatureFlowCheck-\(UUID().uuidString)"
         guard let storage = UserDefaults(suiteName: suiteName) else {
             throw FlowCheckError.failed("Could not create isolated UserDefaults suite.")
@@ -191,6 +192,23 @@ struct RideSharingFeatureFlowCheck {
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
         try require(condition(), message)
+    }
+
+    private static func checkReferenceFlow() throws {
+        let screens = RidePreviewStates.flow.map(\.state)
+        try require(screens.map(\.phase) == [
+            .destination, .options, .matching, .enroute, .enroute, .complete, .complete, .enroute
+        ], "The eight reference screens must follow the screenshot order.")
+        for state in screens.dropFirst() {
+            try require(state.config.destinationName == "Union Square", "Unexpected reference destination.")
+            try require(state.config.tier == .pool && !state.config.femaleOnly && !state.config.childSeat,
+                        "Reference Pool options must start with both switches off.")
+        }
+        try require(screens[3].carProgress < 0.5 && screens[4].carProgress > 0.5,
+                    "Enroute captures must bracket the transfer.")
+        try require(screens[5].rating == 0, "Payment must start without a rating.")
+        try require(screens.indices.filter { screens[$0].paid } == [6], "Only the receipt can be paid.")
+        try require(screens.indices.filter { screens[$0].isSOSPresented } == [7], "SOS must overlay the last screen.")
     }
 
     private static func require(_ condition: @autoclosure () -> Bool, _ message: String) throws {

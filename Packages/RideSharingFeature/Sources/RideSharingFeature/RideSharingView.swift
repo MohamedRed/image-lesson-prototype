@@ -57,7 +57,7 @@ public struct RideSharingView: View {
                 VStack {
                     HStack {
                         Spacer()
-                        LiiveSOSButton(size: RideChromeLayout.sosSize, showLabel: false) {
+                        LiiveSOSButton(size: RideChromeLayout.sosSize) {
                             viewModel.handle(.presentSOS(true))
                         }
                         .padding(.trailing, RideChromeLayout.sosTrailingPadding)
@@ -127,24 +127,15 @@ private struct RideActionNoticeBanner: View {
 
 struct RideSharingView_Previews: PreviewProvider {
     static var previews: some View {
-        Group {
-            preview("Dark 1 Destination", state: RidePreviewStates.destination, scheme: .dark)
-            preview("Dark 2 Options", state: RidePreviewStates.options, scheme: .dark)
-            preview("Dark 3 Matching", state: RidePreviewStates.matching, scheme: .dark)
-            preview("Dark 4 Enroute", state: RidePreviewStates.enroute, scheme: .dark)
-            preview("Dark 5 Payment", state: RidePreviewStates.payment, scheme: .dark)
-            preview("Dark 6 Receipt", state: RidePreviewStates.receipt, scheme: .dark)
-            preview("Light 1 Destination", state: RidePreviewStates.destination, scheme: .light)
-            preview("Light 2 Options", state: RidePreviewStates.options, scheme: .light)
-            preview("Light 3 Matching", state: RidePreviewStates.matching, scheme: .light)
-            preview("Light 4 Enroute", state: RidePreviewStates.enroute, scheme: .light)
-            preview("Light 5 Payment", state: RidePreviewStates.payment, scheme: .light)
-            preview("Light 6 Receipt", state: RidePreviewStates.receipt, scheme: .light)
+        ForEach([ColorScheme.dark, .light], id: \.self) { scheme in
+            ForEach(RidePreviewStates.flow, id: \.name) { screen in
+                RideSharingView(
+                    service: MockRideSharingService(),
+                    preferredColorScheme: scheme,
+                    initialState: screen.state
+                )
+                .previewDisplayName("\(scheme) \(screen.name)")
+            }
         }
-    }
-
-    private static func preview(_ name: String, state: RideUIState, scheme: ColorScheme) -> some View {
-        RideSharingView(service: MockRideSharingService(), preferredColorScheme: scheme, initialState: state)
-            .previewDisplayName(name)
     }
 }

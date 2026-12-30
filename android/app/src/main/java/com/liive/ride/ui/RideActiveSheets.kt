@@ -220,7 +220,7 @@ fun RideSOSConfirmation(onEmergency: () -> Unit, onCancel: () -> Unit) {
             Text(
                 "This will immediately alert emergency services and your emergency contacts. Are you sure?",
                 color = c.textSecondary,
-                style = MaterialTheme.typography.bodySmall,
+                style = LiiveSheetMeta,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(
                     top = RideSheetLayout.sosMessageTopPadding,

@@ -49,7 +49,7 @@ internal fun PaidReceiptSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) 
             Modifier.fillMaxWidth().padding(vertical = RideSheetLayout.receiptContentVerticalPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LiiveIconCircle(RideIcons.Check, IconCircleColor.Success, RideSheetLayout.receiptIconSize, filled = true)
+            LiiveIconCircle(RideIcons.Flag, IconCircleColor.Success, RideSheetLayout.receiptIconSize, filled = true)
             Text(
                 "Thanks for riding",
                 color = c.text,

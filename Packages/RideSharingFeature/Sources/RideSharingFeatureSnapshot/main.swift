@@ -78,7 +78,7 @@ struct RideSharingFeatureSnapshot {
 
 private enum SnapshotMetrics {
     static let width = 402.0
-    static let height = 740.0
+    static let height = 874.0
     static let scale = 2.0
 }
 
@@ -104,82 +104,12 @@ private struct SnapshotState {
         }
     }
 
-    static let all: [SnapshotState] = [
-        SnapshotState("01-destination-dark.png", .dark, RideUIState()),
-        SnapshotState("02-options-dark.png", .dark, options(tier: .pool)),
-        SnapshotState("03-matching-dark.png", .dark, phase(.matching, tier: .pool)),
-        SnapshotState("04-enroute-dark.png", .dark, enroute),
-        SnapshotState("05-payment-dark.png", .dark, payment),
-        SnapshotState("06-receipt-dark.png", .dark, receipt),
-        SnapshotState("07-sos-dark.png", .dark, sos),
-        SnapshotState("08-destination-light.png", .light, RideUIState()),
-        SnapshotState("09-options-light.png", .light, options(tier: .pool)),
-        SnapshotState("10-matching-light.png", .light, phase(.matching, tier: .pool)),
-        SnapshotState("11-enroute-light.png", .light, enroute),
-        SnapshotState("12-payment-light.png", .light, payment),
-        SnapshotState("13-receipt-light.png", .light, receipt),
-        SnapshotState("14-sos-light.png", .light, sos)
-    ]
-
-    private static var enroute: RideUIState {
-        var state = phase(.enroute, tier: .pool)
-        state.carProgress = 0.56
-        return state
+    static let all: [SnapshotState] = RidePreviewStates.flow.flatMap { screen in
+        [
+            SnapshotState("\(screen.name)-dark.png", .dark, screen.state),
+            SnapshotState("\(screen.name)-light.png", .light, screen.state)
+        ]
     }
-
-    private static var payment: RideUIState {
-        var state = phase(.complete, tier: .pool)
-        state.carProgress = 1
-        state.rating = 4
-        return state
-    }
-
-    private static var receipt: RideUIState {
-        var state = payment
-        state.paid = true
-        state.rating = 5
-        return state
-    }
-
-    private static var sos: RideUIState {
-        var state = enroute
-        state.isSOSPresented = true
-        return state
-    }
-
-    private static func phase(_ phase: RidePhase, tier: RideTier) -> RideUIState {
-        var state = options(tier: tier)
-        state.phase = phase
-        return state
-    }
-
-    private static func options(tier: RideTier) -> RideUIState {
-        let destination = unionSquare
-        var state = RideUIState()
-        state.phase = .options
-        state.destination = destination
-        state.config = RideConfiguration(
-            tier: tier,
-            femaleOnly: tier == .pool,
-            destinationName: destination.title
-        )
-        state.tripSummary = RideTripSummary(configuration: state.config)
-        state.driver = RideDriver(
-            name: "John Driver",
-            rating: 4.8,
-            vehicle: "Toyota Camry · Blue",
-            plate: "ABC 123"
-        )
-        return state
-    }
-
-    private static let unionSquare = RideDestination(
-        id: "union-square",
-        systemImage: "clock",
-        color: "neutral",
-        title: "Union Square",
-        subtitle: "Geary & Powell"
-    )
 }
 
 private enum SnapshotError: Error, CustomStringConvertible {

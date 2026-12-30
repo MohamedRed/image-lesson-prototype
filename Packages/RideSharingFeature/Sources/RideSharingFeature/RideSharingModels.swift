@@ -274,10 +274,14 @@ enum RideFixtures {
         plate: "ABC 123"
     )
 
+    static let unionSquare = RideDestination(
+        id: "union-square", systemImage: "clock", color: "neutral", title: "Union Square", subtitle: "Geary & Powell"
+    )
+
     static let destinations = [
         RideDestination(id: "home", systemImage: "house.fill", color: "accent", title: "Home", subtitle: "1208 Sutter St"),
         RideDestination(id: "work", systemImage: "briefcase.fill", color: "neutral", title: "Work", subtitle: "455 Market St, Floor 12"),
-        RideDestination(id: "union-square", systemImage: "clock", color: "neutral", title: "Union Square", subtitle: "Geary & Powell"),
+        unionSquare,
         RideDestination(id: "sfo-terminal-2", systemImage: "airplane", color: "neutral", title: "SFO — Terminal 2", subtitle: "Airport")
     ]
 }

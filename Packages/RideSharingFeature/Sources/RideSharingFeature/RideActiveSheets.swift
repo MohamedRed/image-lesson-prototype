@@ -161,7 +161,7 @@ struct RideCompleteSheetView: View {
     private var paidReceipt: some View {
         LiiveBottomSheet {
             VStack(spacing: RideSheetLayout.stackedSpacing) {
-                LiiveIconCircle(systemName: "checkmark", color: .success, size: RideSheetLayout.receiptIconSize, filled: true)
+                LiiveIconCircle(systemName: "flag", color: .success, size: RideSheetLayout.receiptIconSize, filled: true)
                 Text("Thanks for riding")
                     .liiveStyle(.title2)
                     .foregroundColor(LiiveColor.text)
@@ -185,7 +185,7 @@ struct RideCompleteSheetView: View {
     private var paymentSheet: some View {
         LiiveBottomSheet {
             HStack(spacing: RideSheetLayout.rowGap) {
-                LiiveIconCircle(systemName: "flag.fill", color: .success, size: RideSheetLayout.paymentStatusIconSize, filled: true)
+                LiiveIconCircle(systemName: "flag", color: .success, size: RideSheetLayout.paymentStatusIconSize, filled: true)
                 VStack(alignment: .leading, spacing: RideSheetLayout.compactGap) {
                     Text("You've arrived")
                         .liiveStyle(.title3)

@@ -83,7 +83,6 @@ internal fun RideAppContent(
             if (state.phase == RidePhase.Matching || state.phase == RidePhase.Enroute) {
                 LiiveSosButton(
                     size = RideChromeLayout.sosSize,
-                    showLabel = false,
                     onActivate = { onEvent(RideEvent.PresentSOS(true)) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)

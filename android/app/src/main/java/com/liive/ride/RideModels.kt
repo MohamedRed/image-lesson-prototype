@@ -112,10 +112,14 @@ object RideFixtures {
         plate = "ABC 123",
     )
 
+    val unionSquare = RideDestination(
+        "union-square", RideIcons.History, IconCircleColor.Neutral, "Union Square", "Geary & Powell"
+    )
+
     val destinations = listOf(
         RideDestination("home", RideIcons.Home, IconCircleColor.Accent, "Home", "1208 Sutter St"),
         RideDestination("work", RideIcons.Work, IconCircleColor.Neutral, "Work", "455 Market St, Floor 12"),
-        RideDestination("union-square", RideIcons.History, IconCircleColor.Neutral, "Union Square", "Geary & Powell"),
+        unionSquare,
         RideDestination("sfo-terminal-2", RideIcons.Flight, IconCircleColor.Neutral, "SFO — Terminal 2", "Airport"),
     )
 

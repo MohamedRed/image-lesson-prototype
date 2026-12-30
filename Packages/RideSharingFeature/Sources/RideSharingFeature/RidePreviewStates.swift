@@ -1,55 +1,36 @@
 import Foundation
 
-enum RidePreviewStates {
-    static let destination = RideUIState()
+public enum RidePreviewStates {
+    public static let flow: [(name: String, state: RideUIState)] = [
+        ("01-destination", RideUIState()),
+        ("02-options-pool", pool(.options)),
+        ("03-matching", pool(.matching)),
+        ("04-enroute-compact", pool(.enroute, progress: 0.34)),
+        ("05-enroute-expanded", pool(.enroute, progress: 0.75)),
+        ("06-payment", pool(.complete, progress: 1)),
+        ("07-receipt", receipt),
+        ("08-sos-confirmation", sos)
+    ]
 
-    static var options: RideUIState {
-        var state = base(destinationIndex: 2, tier: .pool)
-        state.phase = .options
-        return state
-    }
-
-    static var matching: RideUIState {
-        var state = base(destinationIndex: 2, tier: .pool)
-        state.phase = .matching
-        return state
-    }
-
-    static var enroute: RideUIState {
-        var state = base(destinationIndex: 2, tier: .pool)
-        state.phase = .enroute
-        state.carProgress = 0.56
-        return state
-    }
-
-    static var payment: RideUIState {
-        var state = base(destinationIndex: 2, tier: .pool)
-        state.phase = .complete
-        state.carProgress = 1
-        state.rating = 4
-        return state
-    }
-
-    static var receipt: RideUIState {
-        var state = payment
+    private static var receipt: RideUIState {
+        var state = pool(.complete, progress: 1)
         state.paid = true
-        state.rating = 5
         return state
     }
 
-    static var sos: RideUIState {
-        var state = enroute
+    private static var sos: RideUIState {
+        var state = pool(.enroute, progress: 0.18)
         state.isSOSPresented = true
         return state
     }
 
-    private static func base(destinationIndex: Int, tier: RideTier) -> RideUIState {
+    private static func pool(_ phase: RidePhase, progress: Double = 0) -> RideUIState {
         var state = RideUIState()
-        let destination = RideFixtures.destinations[destinationIndex]
+        let destination = RideFixtures.unionSquare
+        state.phase = phase
+        state.carProgress = progress
         state.destination = destination
-        state.config.destinationName = destination.title
-        state.config.tier = tier
-        state.config.femaleOnly = tier == .pool
+        state.config = RideConfiguration(tier: .pool, destinationName: destination.title)
         state.tripSummary = RideTripSummary(configuration: state.config)
         state.driver = RideFixtures.driver
         return state
