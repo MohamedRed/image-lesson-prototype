@@ -28,9 +28,10 @@ sys.exit("No available 402 × 874 iPhone simulator")
 ')
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b
+test_result=0
 xcodebuild -quiet test -project Packages/RideSharingFeature/ci/RideReference.xcodeproj \
-    -scheme RideReference -destination "platform=iOS Simulator,id=$device" \
-    -parallel-testing-enabled NO -resultBundlePath "$result"
+    -scheme RideReference -destination "platform=iOS Simulator,id=$device,arch=$(uname -m)" \
+    -parallel-testing-enabled NO -resultBundlePath "$result" ONLY_ACTIVE_ARCH=YES || test_result=$?
 
 xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/ride-attachments"
 python3 - "$RUNNER_TEMP/ride-attachments" "$out" <<'PY'
@@ -46,5 +47,6 @@ for test in json.loads((source / "manifest.json").read_text()):
             shutil.copyfile(source / item["exportedFileName"], output / name)
             print("captured", name)
 PY
+if (( test_result != 0 )); then exit "$test_result"; fi
 measure "$out" ios
 exit "$snapshot_result"

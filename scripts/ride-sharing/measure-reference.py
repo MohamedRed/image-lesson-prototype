@@ -18,11 +18,14 @@ FRAMES = {
 }
 
 
-def panel_top(image, dialog):
+def panel_top(image, dialog, platform=None):
     width, height = image.size
     pixels = image.load()
     # Sample the side gutter, away from the nav bar and the controls.
     sample = (width // 5, height // 2) if dialog else (width // 50, height * 9 // 10)
+    if not dialog and platform in ("swiftui", "ios"):
+        # Same inset as the Swift snapshot reader, above the iPhone home indicator.
+        sample = (width // 4, height * 97 // 100)
     target = pixels[sample][:3]
     columns = range(0, width, max(1, width // 100))
     consecutive = 0
@@ -100,7 +103,7 @@ def measure(directory, platform):
             reference = source.crop((left, top, left + 447, top + 972))
             dialog = name.startswith("08")
             target = panel_top(reference, dialog)
-            result = panel_top(actual, dialog)
+            result = panel_top(actual, dialog, platform)
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
             if name.startswith(("03", "04", "05")):
                 accent = destination_accent(actual)
