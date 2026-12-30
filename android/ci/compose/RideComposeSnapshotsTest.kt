@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.sp
 import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -161,9 +162,14 @@ class RideComposeSnapshotsTest {
                 assertEquals(17.sp, layout.layoutInput.style.fontSize)
                 val ellipsis = (0 until layout.lineCount).any(layout::isLineEllipsized)
                 val end = layout.getLineEnd(layout.lineCount - 1)
-                if (layout.hasVisualOverflow || ellipsis || end != name.length || (width == 402 && layout.lineCount != 2)) {
-                    problems += "${width}dp: size=${layout.size}, paragraph=${layout.multiParagraph.width}x${layout.multiParagraph.height}, " +
-                        "lines=${layout.lineCount}, end=$end, ellipsis=$ellipsis, overflow=${layout.didOverflowWidth}/${layout.didOverflowHeight}"
+                // The semantics paragraph can use the full available width even when Text wraps its content.
+                val lines = (0 until layout.lineCount).map {
+                    layout.getLineLeft(it).roundToInt() to layout.getLineRight(it).roundToInt()
+                }
+                val clipped = lines.any { (left, right) -> left < 0 || right > layout.size.width || right <= left }
+                if (clipped || layout.didOverflowHeight || ellipsis || end != name.length || (width == 402 && lines.size != 2)) {
+                    problems += "${width}dp: size=${layout.size}, lines=$lines, end=$end, " +
+                        "ellipsis=$ellipsis, heightOverflow=${layout.didOverflowHeight}"
                 }
             } finally {
                 view.disposeComposition()
