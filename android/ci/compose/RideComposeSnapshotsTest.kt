@@ -18,13 +18,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
+import org.robolectric.shadows.ShadowChoreographer
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w402dp-h874dp-port-night-xhdpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 class RideComposeSnapshotsTest {
-    @Test
+    @Test(timeout = 120_000)
     fun renderPoolPreviews() {
         val output = File(requireNotNull(System.getProperty("ride.snapshot.dir")))
         output.mkdirs()
@@ -40,6 +41,8 @@ class RideComposeSnapshotsTest {
                 "08-sos-confirmation" to sos
             )
         }
+        println("Starting the preview activity")
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             val activity = controller.get()
@@ -49,17 +52,19 @@ class RideComposeSnapshotsTest {
             val width = (402 * density).toInt()
             val height = (874 * density).toInt()
             for ((name, state) in screens) {
+                println("Rendering $name")
                 val view = ComposeView(activity)
                 activity.setContentView(view)
                 view.setContent { RideAppContent(state = state, onEvent = {}, darkTheme = true) }
-                // Advance a bounded number of frames. Radar and SOS animations never idle.
-                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(480))
+                // Pump one frame. Radar and SOS animations never idle.
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
                 view.measure(
                     MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
                 )
                 view.layout(0, 0, width, height)
                 val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                println("Drawing $name")
                 view.draw(Canvas(image))
                 File(output, "$name.png").outputStream().use {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
