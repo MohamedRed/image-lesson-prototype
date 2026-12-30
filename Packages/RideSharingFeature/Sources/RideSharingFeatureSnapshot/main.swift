@@ -59,11 +59,11 @@ struct RideSharingFeatureSnapshot {
         }
 
         let destination = directory.appendingPathComponent(snapshot.filename)
-        try writePNG(image, to: destination)
+        try writePNG(image, to: destination, checkGeometry: snapshot.colorScheme == .dark)
         print("captured \(destination.path)")
     }
 
-    private static func writePNG(_ image: NSImage, to url: URL) throws {
+    private static func writePNG(_ image: NSImage, to url: URL, checkGeometry: Bool) throws {
         guard
             let tiffData = image.tiffRepresentation,
             let bitmap = NSBitmapImageRep(data: tiffData),
@@ -73,6 +73,10 @@ struct RideSharingFeatureSnapshot {
         }
 
         try pngData.write(to: url)
+        if checkGeometry {
+            let report = try SnapshotGeometry.measure(bitmap, filename: url.lastPathComponent)
+            print(report)
+        }
     }
 }
 

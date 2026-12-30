@@ -4,6 +4,7 @@
 package com.liive.ride.designsystem
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -12,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.liive.ride.R
 
+@OptIn(ExperimentalTextApi::class)
 private fun schibsted(weight: FontWeight) = Font(
     resId = R.font.schibsted_grotesk_variable,
     weight = weight,
