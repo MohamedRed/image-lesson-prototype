@@ -22,6 +22,7 @@ devices = json.load(sys.stdin)["devices"]
 for runtime in reversed(sorted(devices)):
     for device in devices[runtime]:
         if device["name"] in ("iPhone 16 Pro", "iPhone 17", "iPhone 17 Pro"):
+            print("Capturing on", device["name"], runtime, file=sys.stderr)
             print(device["udid"])
             sys.exit(0)
 sys.exit("No available 402 × 874 iPhone simulator")
@@ -32,6 +33,23 @@ test_result=0
 xcodebuild -quiet test -project Packages/RideSharingFeature/ci/RideReference.xcodeproj \
     -scheme RideReference -destination "platform=iOS Simulator,id=$device,arch=$(uname -m)" \
     -parallel-testing-enabled NO -resultBundlePath "$result" ONLY_ACTIVE_ARCH=YES || test_result=$?
+
+if (( test_result != 0 )); then
+    echo "Simulator test exited with status $test_result"
+    # Keep the XCTest failure visible even when there were no named PNG attachments.
+    if xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/ride-summary.json"; then
+        python3 - "$RUNNER_TEMP/ride-summary.json" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+summary = json.loads(Path(sys.argv[1]).read_text())
+for failure in summary.get("testFailures", []):
+    reason = failure.get("failureText", "").partition("\n")[0]
+    reason = re.sub(r"https?://\S+", "[link]", reason)
+    print("XCTest failure", failure.get("testName", "unknown"), reason[:400])
+PY
+    fi
+fi
 
 xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/ride-attachments"
 python3 - "$RUNNER_TEMP/ride-attachments" "$out" <<'PY'

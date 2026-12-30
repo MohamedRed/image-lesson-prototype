@@ -12,6 +12,14 @@ final class RideReferenceTests: XCTestCase {
         return element
     }
 
+    private func waitForDestination() {
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "Rider app did not reach the foreground")
+        XCTAssertTrue(visible("Where to?").exists)
+        let destination = visible("Union Square", prefix: true)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: destination)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed, "Union Square was not hittable")
+    }
+
     private func capture(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(data: screenshot.pngRepresentation, uniformTypeIdentifier: "public.png")
@@ -29,7 +37,7 @@ final class RideReferenceTests: XCTestCase {
     func testOfflinePool() {
         continueAfterFailure = false
         app.launch()
-        XCTAssertTrue(visible("Where to?").isHittable)
+        waitForDestination()
         capture("01-destination")
         choosePool()
         capture("02-options-pool")
