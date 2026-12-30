@@ -149,6 +149,7 @@ class RideComposeSnapshotsTest {
     @Test(timeout = 60_000)
     fun driverNameFitsCompactAndPixelWidths() = withSurface { activity ->
         val name = RideFixtures.driver.name
+        val problems = mutableListOf<String>()
         for (width in listOf(360, 393, 402, 412)) {
             val view = activity.render(RidePreviewStates.compact, width) {}
             try {
@@ -158,15 +159,17 @@ class RideComposeSnapshotsTest {
                 check(heading.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results) == true)
                 val layout = results.single()
                 assertEquals(17.sp, layout.layoutInput.style.fontSize)
-                check(!layout.hasVisualOverflow && (0 until layout.lineCount).none(layout::isLineEllipsized)) {
-                    "Truncated driver at ${width}dp"
+                val ellipsis = (0 until layout.lineCount).any(layout::isLineEllipsized)
+                val end = layout.getLineEnd(layout.lineCount - 1)
+                if (layout.hasVisualOverflow || ellipsis || end != name.length || (width == 402 && layout.lineCount != 2)) {
+                    problems += "${width}dp: size=${layout.size}, paragraph=${layout.multiParagraph.width}x${layout.multiParagraph.height}, " +
+                        "lines=${layout.lineCount}, end=$end, ellipsis=$ellipsis, overflow=${layout.didOverflowWidth}/${layout.didOverflowHeight}"
                 }
-                assertEquals(name.length, layout.getLineEnd(layout.lineCount - 1))
-                if (width == 402) assertEquals(2, layout.lineCount)
             } finally {
                 view.disposeComposition()
             }
         }
+        check(problems.isEmpty()) { problems.joinToString("\n") }
     }
 
     private fun SemanticsNode.findText(text: String): SemanticsNode? {
