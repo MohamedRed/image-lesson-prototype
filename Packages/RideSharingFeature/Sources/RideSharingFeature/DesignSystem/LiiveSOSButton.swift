@@ -29,9 +29,11 @@ public struct LiiveSOSButton: View {
                     .opacity(pulse ? LiiveSOSButtonLayout.pulseEndOpacity : LiiveSOSButtonLayout.pulseStartOpacity)
                 Circle().fill(LiiveColor.danger).liiveShadow(.sos)
                 VStack(spacing: LiiveSOSButtonLayout.labelGap) {
-                    Text("SOS").font(.system(size: size * LiiveSOSButtonLayout.sosTextScale, weight: .bold, design: .rounded))
+                    Text("SOS")
+                        .font(.custom(LiiveFont.family, size: size * LiiveSOSButtonLayout.sosTextScale).bold())
                     if showLabel {
-                        Text("HELP").font(.system(size: size * LiiveSOSButtonLayout.helpTextScale, weight: .semibold, design: .rounded))
+                        Text("HELP")
+                            .font(.custom(LiiveFont.family, size: size * LiiveSOSButtonLayout.helpTextScale).weight(.semibold))
                             .foregroundColor(.white.opacity(LiiveSOSButtonLayout.helpTextOpacity))
                             .tracking(LiiveSOSButtonLayout.helpLetterSpacing)
                     }

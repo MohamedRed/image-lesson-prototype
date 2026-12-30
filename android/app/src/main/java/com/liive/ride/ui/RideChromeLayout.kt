@@ -14,10 +14,10 @@ internal object RideChromeLayout {
     val buttonSpacing = LiiveSpacing.s
     val buttonSize = LiiveControl.md
     val buttonIconSize = LiiveSpacing.xl - LiiveSpacing.xs2 / 2
-    val sosTopInset = topInset + buttonSize + LiiveSpacing.m + LiiveSpacing.xs2
+    val sosOffset = buttonSize + LiiveSpacing.m + LiiveSpacing.xs2
     val sosEndPadding = LiiveSpacing.screenGutter
     val sosSize = LiiveControl.xl - LiiveSpacing.xs2
-    val noticeTopInset = topInset + buttonSize + LiiveSpacing.l
+    val noticeOffset = buttonSize + LiiveSpacing.l
     val noticeMaxWidth = 340.dp
     val noticeHorizontalPadding = LiiveSpacing.l
     val noticeVerticalPadding = LiiveSpacing.m

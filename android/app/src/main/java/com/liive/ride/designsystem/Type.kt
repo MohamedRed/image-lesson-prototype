@@ -1,23 +1,28 @@
 //  Type.kt
 //  Liive Ride — "TIDE" typography (Jetpack Compose)
-//  Typeface: Schibsted Grotesk. Easiest path on Android is Downloadable
-//  Fonts via the Google Fonts provider (Schibsted Grotesk is available),
-//  or bundle the TTFs in res/font.
+//  Typeface: bundled Schibsted Grotesk variable font.
 package com.liive.ride.designsystem
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.liive.ride.R
 
+private fun schibsted(weight: FontWeight) = Font(
+    resId = R.font.schibsted_grotesk_variable,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+)
+
 val SchibstedGrotesk = FontFamily(
-    Font(R.font.schibsted_grotesk_variable, FontWeight.Normal),
-    Font(R.font.schibsted_grotesk_variable, FontWeight.Medium),
-    Font(R.font.schibsted_grotesk_variable, FontWeight.SemiBold),
-    Font(R.font.schibsted_grotesk_variable, FontWeight.Bold),
+    schibsted(FontWeight.Normal),
+    schibsted(FontWeight.Medium),
+    schibsted(FontWeight.SemiBold),
+    schibsted(FontWeight.Bold),
 )
 
 private fun sg(size: Int, line: Int, weight: FontWeight, tracking: Double) = TextStyle(

@@ -15,6 +15,15 @@ public struct RideSharingView: View {
     }
 
     public var body: some View {
+        GeometryReader { proxy in
+            rideContent
+                .padding(.top, max(0, proxy.safeAreaInsets.top - RideChromeLayout.topInset))
+                .padding(.bottom, max(0, proxy.safeAreaInsets.bottom - LiiveSpacing.safeBottom))
+                .ignoresSafeArea(.container, edges: .vertical)
+        }
+    }
+
+    private var rideContent: some View {
         ZStack(alignment: .bottom) {
             RideMapCanvasView(
                 phase: viewModel.state.phase,

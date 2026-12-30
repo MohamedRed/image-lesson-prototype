@@ -30,7 +30,10 @@ public struct LiiveBottomSheet<Content: View>: View {
                     .padding(.top, LiiveBottomSheetLayout.grabberTopPadding)
                     .padding(.bottom, LiiveBottomSheetLayout.grabberBottomPadding)
             }
-            content
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 0) { content }.fixedSize(horizontal: false, vertical: true)
+                ScrollView { VStack(spacing: 0) { content } }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, padding)

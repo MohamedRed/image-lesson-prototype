@@ -21,21 +21,41 @@ public struct LiiveDriverCard<Trailing: View>: View {
         self.eta = eta; self.speaking = speaking; self.avatarImage = avatarImage; self.trailing = trailing()
     }
 
+    private var driverName: some View {
+        Text(name)
+            .font(LiiveFont.headline)
+            .foregroundColor(LiiveColor.text)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func ratingStars(_ rating: Double) -> some View {
+        LiiveRatingStars(value: rating, size: LiiveDriverCardLayout.ratingStarSize)
+            .fixedSize()
+    }
+
     public var body: some View {
         HStack(spacing: LiiveDriverCardLayout.rowSpacing) {
             LiiveAvatar(name: name, image: avatarImage, size: LiiveDriverCardLayout.avatarSize, ring: speaking)
             VStack(alignment: .leading, spacing: LiiveDriverCardLayout.textSpacing) {
-                HStack(spacing: LiiveDriverCardLayout.titleRatingSpacing) {
-                    Text(name)
-                        .font(LiiveFont.headline)
-                        .foregroundColor(LiiveColor.text)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .layoutPriority(1)
-                    if let rating {
-                        LiiveRatingStars(value: rating, size: LiiveDriverCardLayout.ratingStarSize)
-                            .fixedSize(horizontal: true, vertical: false)
+                if let rating {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: LiiveDriverCardLayout.titleRatingSpacing) {
+                            driverName.frame(
+                                minWidth: LiiveDriverCardLayout.nameWidth,
+                                idealWidth: LiiveDriverCardLayout.nameWidth,
+                                maxWidth: .infinity,
+                                alignment: .leading
+                            )
+                            ratingStars(rating)
+                        }
+                        VStack(alignment: .leading, spacing: 0) {
+                            driverName
+                            ratingStars(rating)
+                        }
                     }
+                } else {
+                    driverName
                 }
                 if vehicle != nil || plate != nil {
                     HStack(spacing: 0) {
@@ -64,6 +84,7 @@ public struct LiiveDriverCard<Trailing: View>: View {
             if let eta {
                 VStack(alignment: .trailing, spacing: LiiveDriverCardLayout.textSpacing) {
                     Text(eta).font(LiiveFont.title2.monospacedDigit()).foregroundColor(LiiveColor.accent)
+                        .fixedSize()
                     Text("away").font(LiiveFont.caption2).foregroundColor(LiiveColor.textSecondary)
                 }
             }
@@ -77,10 +98,11 @@ public struct LiiveDriverCard<Trailing: View>: View {
 }
 
 private enum LiiveDriverCardLayout {
-    static let rowSpacing = LiiveSpacing.m + LiiveSpacing.xs2
+    static let rowSpacing = LiiveSpacing.s + LiiveSpacing.xs2
+    static let nameWidth = LiiveControl.xl
     static let titleRatingSpacing = LiiveSpacing.s
     static let textSpacing = LiiveSpacing.xs2
-    static let avatarSize = LiiveControl.xl - LiiveSpacing.xs2
+    static let avatarSize = LiiveControl.lg + LiiveSpacing.xs2
     static let ratingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2
     static let secondaryLineTopPadding = LiiveSpacing.xs2
     static let plateTracking = LiiveSpacing.xs2 / 4

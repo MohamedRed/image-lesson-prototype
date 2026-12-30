@@ -62,10 +62,10 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
                         .foregroundColor(LiiveColor.textTertiary)
                 }
             }
-            .frame(minHeight: LiiveSpacing.touchMin)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, LiiveListRowLayout.horizontalPadding)
             .padding(.vertical, LiiveListRowLayout.verticalPadding)
+            .frame(minHeight: LiiveSpacing.touchMin)
             .background(action != nil && isPressed ? LiiveColor.fillQuaternary : Color.clear)
             if divider {
                 Rectangle()

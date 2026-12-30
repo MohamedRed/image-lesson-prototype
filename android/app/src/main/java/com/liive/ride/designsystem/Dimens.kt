@@ -17,6 +17,7 @@ object LiiveSpacing {
     val xxxl = 32.dp
     val huge = 40.dp
     val screenGutter = 16.dp
+    val safeBottom = 34.dp
     val touchMin = 44.dp
 }
 

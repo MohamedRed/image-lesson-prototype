@@ -12,8 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -39,20 +42,7 @@ fun LiiveDriverCard(
     ) {
         LiiveAvatar(name = name, size = LiiveDriverCardLayout.AvatarSize, ring = speaking, image = avatarPainter)
         Column(Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.TitleRatingSpacing)
-            ) {
-                Text(
-                    name,
-                    color = c.text,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (rating != null) LiiveRatingStars(value = rating, size = LiiveDriverCardLayout.RatingStarSize)
-            }
+            DriverHeading(name, rating)
             if (vehicle != null || plate != null) {
                 Row(Modifier.fillMaxWidth().padding(top = LiiveDriverCardLayout.SecondaryLineTopPadding)) {
                     if (vehicle != null) {
@@ -90,6 +80,42 @@ fun LiiveDriverCard(
             }
         }
         trailing?.invoke()
+    }
+}
+
+@Composable
+private fun DriverHeading(name: String, rating: Double?) {
+    val c = LiiveTheme.colors
+    Layout(content = {
+        Text(
+            name,
+            color = c.text,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (rating != null) LiiveRatingStars(value = rating, size = LiiveDriverCardLayout.RatingStarSize)
+    }) { children, constraints ->
+        val title = children.first()
+        val stars = children.getOrNull(1)?.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val gap = LiiveDriverCardLayout.TitleRatingSpacing.roundToPx()
+        val starWidth = stars?.width ?: 0
+        val available = constraints.maxWidth - starWidth - gap
+        val inline = stars != null && available >= title.minIntrinsicWidth(constraints.maxHeight)
+        val widthLimit = if (inline && constraints.hasBoundedWidth) available else constraints.maxWidth
+        val text = title.measure(constraints.copy(minWidth = 0, maxWidth = widthLimit))
+        val starHeight = stars?.height ?: 0
+        val height = if (inline) maxOf(text.height, starHeight) else text.height + starHeight
+        val width = if (inline) text.width + gap + starWidth else maxOf(text.width, starWidth)
+        layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+            text.placeRelative(0, if (inline) (height - text.height) / 2 else 0)
+            if (inline) {
+                stars?.placeRelative(text.width + gap, (height - starHeight) / 2)
+            } else {
+                stars?.placeRelative(0, text.height)
+            }
+        }
     }
 }
 

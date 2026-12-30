@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.liive.ride.designsystem.*
 import com.liive.ride.ui.*
@@ -38,6 +39,7 @@ internal fun RideAppContent(
     darkTheme: Boolean = true
 ) {
     LiiveTheme(darkTheme = darkTheme) {
+        val topInset = maxOf(RideChromeLayout.topInset, WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding())
         Box(
             Modifier
                 .fillMaxSize()
@@ -61,6 +63,7 @@ internal fun RideAppContent(
             }
 
             RideTopChrome(
+                topInset = topInset,
                 state = state,
                 onLocate = { onEvent(RideEvent.Locate) },
                 onToggleMic = { onEvent(RideEvent.ToggleMic) }
@@ -73,7 +76,7 @@ internal fun RideAppContent(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(
-                            top = RideChromeLayout.noticeTopInset,
+                            top = topInset + RideChromeLayout.noticeOffset,
                             start = RideChromeLayout.horizontalPadding,
                             end = RideChromeLayout.horizontalPadding
                         )
@@ -86,7 +89,7 @@ internal fun RideAppContent(
                     onActivate = { onEvent(RideEvent.PresentSOS(true)) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = RideChromeLayout.sosTopInset, end = RideChromeLayout.sosEndPadding)
+                        .padding(top = topInset + RideChromeLayout.sosOffset, end = RideChromeLayout.sosEndPadding)
                         .testTag(RideTestTags.SosButton)
                 )
             }
@@ -112,12 +115,12 @@ internal fun RideAppContent(
 }
 
 @Composable
-private fun RideTopChrome(state: RideUiState, onLocate: () -> Unit, onToggleMic: () -> Unit) {
+private fun RideTopChrome(topInset: Dp, state: RideUiState, onLocate: () -> Unit, onToggleMic: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .padding(
-                top = RideChromeLayout.topInset,
+                top = topInset,
                 start = RideChromeLayout.horizontalPadding,
                 end = RideChromeLayout.horizontalPadding
             )

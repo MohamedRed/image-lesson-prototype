@@ -6,6 +6,8 @@ package com.liive.ride.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,7 +34,9 @@ fun LiiveBottomSheet(
             .padding(horizontal = sheetPadding)
             .padding(top = if (grabber) LiiveBottomSheetLayout.GrabberTopPadding else sheetPadding)
             .padding(bottom = sheetPadding)
-            .navigationBarsPadding(),
+            .windowInsetsPadding(
+                WindowInsets.navigationBars.union(WindowInsets(bottom = LiiveSpacing.safeBottom))
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (grabber) {
@@ -47,7 +51,7 @@ fun LiiveBottomSheet(
                     .background(c.fill)
             )
         }
-        Column(Modifier.fillMaxWidth(), content = content)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
     }
 }
 
