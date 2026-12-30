@@ -82,6 +82,7 @@ public struct LiiveMapMarker: View {
     private func labelTag(_ label: String) -> some View {
         Text(label)
             .font(LiiveFont.caption1.weight(.semibold))
+            .tracking(LiiveFont.Tracking.title2)
             .foregroundColor(LiiveColor.text)
             .lineLimit(1)
             .frame(minHeight: LiiveLineHeight.body)

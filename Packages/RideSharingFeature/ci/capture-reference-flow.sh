@@ -41,7 +41,7 @@ import json, re, shutil, sys
 source, output = map(Path, sys.argv[1:])
 for test in json.loads((source / "manifest.json").read_text()):
     for item in test["attachments"]:
-        match = re.search(r"(0[1-8]-[a-z-]+)\.png", item["suggestedHumanReadableName"])
+        match = re.fullmatch(r"(0[1-8]-[a-z-]+)(?:_\d+_[0-9A-Fa-f-]+)?\.png", item["suggestedHumanReadableName"])
         if match:
             name = match[1] + ".png"
             shutil.copyfile(source / item["exportedFileName"], output / name)
