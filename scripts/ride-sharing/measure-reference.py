@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from marker_outline import car_bounds
+from screen_differences import screen_differences
 
 
 # Reference frames exclude the outer device bezel. The original JPGs have
@@ -260,6 +261,7 @@ def measure(directory, platform):
             if actual.size != (402 * scale, 874 * scale):
                 raise ValueError(f"{name}: expected 402 × 874 {unit} at {scale}x, got {actual.size}")
             reference = source.crop((left, top, left + 447, top + 972))
+            screen_differences(name, reference, actual)
             dialog = name.startswith("08")
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
