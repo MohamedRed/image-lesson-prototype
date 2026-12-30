@@ -50,6 +50,18 @@ jobs:
           path: ${{ runner.temp }}/liive-ride-ios-snapshots
           if-no-files-found: error
 
+      - name: Package the offline iPhone device build for lab re-signing
+        if: github.event_name == 'workflow_dispatch'
+        run: bash Packages/RideSharingFeature/ci/package-device-app.sh
+
+      - name: Upload unsigned device test package
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: liive-ride-iphone-device-unsigned
+          path: ${{ runner.temp }}/LiiveRide-offline-unsigned.ipa
+          if-no-files-found: error
+
       - name: Capture the offline Pool flow in iPhone Simulator
         if: github.event_name == 'workflow_dispatch'
         run: bash Packages/RideSharingFeature/ci/capture-reference-flow.sh
