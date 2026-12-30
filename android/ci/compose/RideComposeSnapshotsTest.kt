@@ -37,16 +37,6 @@ class RideComposeSnapshotsTest {
                 "08-sos-confirmation" to sos
             )
         }
-        println("Starting the preview activity")
-        val testThread = Thread.currentThread()
-        val diagnostics = kotlin.concurrent.thread(isDaemon = true) {
-            try {
-                Thread.sleep(30_000)
-                testThread.stackTrace.take(32).forEach { println("Preview frame: $it") }
-            } catch (_: InterruptedException) {
-                // All renders completed within the diagnostic window.
-            }
-        }
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             val activity = controller.get()
@@ -56,20 +46,16 @@ class RideComposeSnapshotsTest {
             val width = (402 * density).toInt()
             val height = (874 * density).toInt()
             for ((name, state) in screens) {
-                println("Rendering $name")
                 val view = ComposeView(activity)
                 activity.setContentView(view)
                 view.setContent { RideAppContent(state = state, onEvent = {}, darkTheme = true) }
                 // Use the initial layout. Idle processing would drive looping animations.
-                println("Measuring $name")
                 view.measure(
                     MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
                 )
-                println("Laying out $name")
                 view.layout(0, 0, width, height)
                 val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                println("Drawing $name")
                 view.draw(Canvas(image))
                 File(output, "$name.png").outputStream().use {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
@@ -78,7 +64,6 @@ class RideComposeSnapshotsTest {
                 view.disposeComposition()
             }
         } finally {
-            diagnostics.interrupt()
             controller.pause().stop().destroy()
         }
     }

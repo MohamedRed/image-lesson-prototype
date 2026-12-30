@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.liive.ride.R
 
@@ -32,6 +33,10 @@ private fun sg(size: Int, line: Int, weight: FontWeight, tracking: Double) = Tex
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = line.sp,
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None
+    ),
     letterSpacing = tracking.sp,
 )
 

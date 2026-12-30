@@ -132,6 +132,7 @@ private fun MarkerLabel(label: String, color: Color) {
         text = label,
         color = c.text,
         style = MaterialTheme.typography.labelMedium.sheetLineHeight(),
+        letterSpacing = MaterialTheme.typography.headlineMedium.letterSpacing,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

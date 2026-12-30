@@ -9,7 +9,6 @@ gradle.beforeProject { project ->
                 maxHeapSize = '2g'
                 systemProperty 'ride.snapshot.dir', project.layout.buildDirectory.dir('ride-snapshots').get().asFile
                 outputs.dir(project.layout.buildDirectory.dir('ride-snapshots'))
-                testLogging.showStandardStreams = true
                 testLogging.exceptionFormat = 'full'
             }
         }
