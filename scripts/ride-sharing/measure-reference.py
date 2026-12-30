@@ -168,11 +168,14 @@ def bounds(image, region, match):
             round(right * 402 / width), round(bottom * 874 / height))
 
 
-def report_controls(name, reference, actual):
+def report_controls(name, reference, actual, issues):
     for label, region, match in controls[name[:2]]:
         expected = bounds(reference, region, match)
         observed = bounds(actual, region, match)
         print(f"Bounds {name} {label} actual={observed} reference={expected}")
+        # A wrap beneath the driver's name shifts the rating left by about 55 points.
+        if label == "stars" and (not observed or abs(observed[0] - expected[0]) > 8):
+            issues.append(f"{name}: rating missing or no longer beside driver name")
 
 
 def measure(directory, platform):
@@ -194,7 +197,7 @@ def measure(directory, platform):
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
-            report_controls(name, reference, actual)
+            report_controls(name, reference, actual, issues)
             # The live Android system navigation inset varies with the emulator profile.
             if platform != "android" and abs(result - target) > 4:
                 issues.append(f"{name}: sheet or dialog displaced by more than 4{unit}")

@@ -35,10 +35,11 @@ final class RideReferenceTests: XCTestCase {
         capture("02-options-pool")
 
         visible(confirm).tap()
+        // Anchor to the matching delay. Accessibility queries can return well into the ride.
+        let start = Date().addingTimeInterval(2.6)
         XCTAssertTrue(visible("Finding your driver…").exists)
         capture("03-matching")
         let enroute = visible("On leg 2 of 2")
-        let start = Date()
         // The two enroute references show different points on the same 11s ride.
         for (progress, name) in [(0.32, "04-enroute-compact"), (0.75, "05-enroute-expanded")] {
             Thread.sleep(until: start.addingTimeInterval(progress * 11))

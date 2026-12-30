@@ -28,7 +28,10 @@ fun LiiveRatingStars(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LiiveRatingStarsLayout.ValueSpacing)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(LiiveRatingStarsLayout.StarSpacing)) {
+        Row(
+            modifier = if (showValue) Modifier.offset(y = LiiveSpacing.xs) else Modifier,
+            horizontalArrangement = Arrangement.spacedBy(LiiveRatingStarsLayout.StarSpacing)
+        ) {
             for (i in 0 until starCount) {
                 val fraction = (value - i)
                     .coerceIn(LiiveRatingStarsLayout.FractionLowerBound, LiiveRatingStarsLayout.FractionUpperBound)

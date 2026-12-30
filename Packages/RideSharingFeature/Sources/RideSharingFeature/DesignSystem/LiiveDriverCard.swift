@@ -101,8 +101,8 @@ public struct LiiveDriverCard<Trailing: View>: View {
 
 private enum LiiveDriverCardLayout {
     static let rowSpacing = LiiveSpacing.s + LiiveSpacing.xs2
-    static let nameWidth = LiiveControl.xl
-    static let titleRatingSpacing = LiiveSpacing.s
+    static let nameWidth = LiiveControl.lg + LiiveSpacing.xs2
+    static let titleRatingSpacing = LiiveSpacing.xs + LiiveSpacing.xs2
     static let textSpacing = LiiveSpacing.xs2
     static let avatarSize = LiiveControl.lg + LiiveSpacing.xs2
     static let ratingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2

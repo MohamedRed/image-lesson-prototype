@@ -54,6 +54,7 @@ public struct LiiveRatingStars: View {
                         }
                     }
             }
+            .offset(y: showValue ? LiiveSpacing.xs : 0)
             if showValue {
                 Text(String(format: LiiveRatingStarsLayout.valueFormat, value))
                     .font(
