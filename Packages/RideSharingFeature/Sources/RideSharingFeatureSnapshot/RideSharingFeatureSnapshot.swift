@@ -54,7 +54,11 @@ struct RideSharingFeatureSnapshot {
         )
         renderer.scale = SnapshotMetrics.scale
 
-        guard let image = renderer.nsImage else {
+        var rendered: NSImage?
+        snapshot.appearance?.performAsCurrentDrawingAppearance {
+            rendered = renderer.nsImage
+        }
+        guard let image = rendered else {
             throw SnapshotError.renderFailed(snapshot.filename)
         }
 
@@ -74,8 +78,7 @@ struct RideSharingFeatureSnapshot {
 
         try pngData.write(to: url)
         if checkGeometry {
-            let report = try SnapshotGeometry.measure(bitmap, filename: url.lastPathComponent)
-            print(report)
+            print(SnapshotGeometry.measure(bitmap, filename: url.lastPathComponent))
         }
     }
 }
