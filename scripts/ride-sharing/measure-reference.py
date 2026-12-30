@@ -107,12 +107,15 @@ def measure(directory, platform):
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
+            # The live Android system navigation inset varies with the emulator profile.
+            if platform != "android" and abs(result - target) > 4:
+                issues.append(f"{name}: sheet or dialog displaced by more than 4{unit}")
             if name.startswith(("03", "04", "05")):
                 accent = destination_accent(actual)
                 expected = destination_accent(reference)
                 print(f"Destination accent {name} width={accent}{unit} reference={expected}{unit}")
-                if not expected / 2 < accent < expected * 1.5:
-                    issues.append(f"{name}: missing or oversized destination label")
+                if abs(accent - expected) > 4:
+                    issues.append(f"{name}: destination accent width differs by more than 4{unit}")
                 for kind in ("destination", "transfer"):
                     center = pin_center(actual, kind)
                     goal = pin_center(reference, kind)

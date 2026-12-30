@@ -27,7 +27,8 @@ internal object RideSheetLayout {
     val receiptIconSize = LiiveControl.xl
 
     val tierSpacing = LiiveSpacing.s
-    val tierRowPadding = LiiveSpacing.m
+    // Compose draws the tier border inside its bounds. Reserve its inset around the content.
+    val tierRowPadding = LiiveSpacing.m + LiiveSpacing.xs2
 
     val matchingDotCount = 3
     val matchingDotSize = LiiveSpacing.s + LiiveSpacing.xs2 / 2
