@@ -12,12 +12,12 @@ DESIGN_SYSTEM = ROOT / "app/src/main/java/com/liive/ride/designsystem"
 source = (DESIGN_SYSTEM / "LiiveDriverCard.kt").read_text()
 
 required_snippets = {
-    "driver name should use titleMedium so `John Driver` does not truncate in the Pixel/Appetize card":
-        "style = MaterialTheme.typography.titleMedium,",
+    "use the TIDE 17sp headline for the driver name":
+        "style = MaterialTheme.typography.titleLarge,",
     "allow the name to wrap beside the rating in the enroute card":
         "maxLines = 2,",
-    "driver card row spacing should be compact enough for Pixel/Appetize width":
-        "val RowSpacing = LiiveSpacing.s + LiiveSpacing.xs2",
+    "reserve space for the rating only when the widest word fits beside it":
+        "available >= title.minIntrinsicWidth(constraints.maxHeight)",
     "driver avatar should keep a compact but touch-safe 52dp footprint":
         "val AvatarSize = LiiveControl.lg + LiiveSpacing.xs2",
 }

@@ -9,7 +9,15 @@ import android.view.MotionEvent
 import android.view.View.MeasureSpec
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.sp
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -77,7 +85,7 @@ class RideComposeSnapshotsTest {
             // Recreate the surface from the real view model between taps. No clock-driven
             // animations or synthetic RideEvents are needed for these hit tests.
             fun tap(x: Int, y: Int) {
-                val view = activity.render(model.state.value, model::onEvent)
+                val view = activity.render(model.state.value, onEvent = model::onEvent)
                 val down = SystemClock.uptimeMillis()
                 try {
                     for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
@@ -137,13 +145,46 @@ class RideComposeSnapshotsTest {
         }
     }
 
-    private fun ComponentActivity.render(state: RideUiState, onEvent: (RideEvent) -> Unit): ComposeView {
+    @OptIn(InternalComposeUiApi::class)
+    @Test(timeout = 60_000)
+    fun driverNameFitsCompactAndPixelWidths() = withSurface { activity ->
+        val name = RideFixtures.driver.name
+        for (width in listOf(360, 393, 402, 412)) {
+            val view = activity.render(RidePreviewStates.compact, width) {}
+            try {
+                val root = (view.getChildAt(0) as RootForTest).semanticsOwner.unmergedRootSemanticsNode
+                val heading = checkNotNull(root.findText(name)) { "Missing driver at ${width}dp" }
+                val results = mutableListOf<TextLayoutResult>()
+                check(heading.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results) == true)
+                val layout = results.single()
+                assertEquals(17.sp, layout.layoutInput.style.fontSize)
+                check(!layout.hasVisualOverflow && (0 until layout.lineCount).none(layout::isLineEllipsized)) {
+                    "Truncated driver at ${width}dp"
+                }
+                assertEquals(name.length, layout.getLineEnd(layout.lineCount - 1))
+                if (width == 402) assertEquals(2, layout.lineCount)
+            } finally {
+                view.disposeComposition()
+            }
+        }
+    }
+
+    private fun SemanticsNode.findText(text: String): SemanticsNode? {
+        if (config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true) return this
+        return children.firstNotNullOfOrNull { it.findText(text) }
+    }
+
+    private fun ComponentActivity.render(
+        state: RideUiState,
+        widthDp: Int = 402,
+        onEvent: (RideEvent) -> Unit
+    ): ComposeView {
         val view = ComposeView(this)
         setContentView(view)
         view.setContent { RideAppContent(state = state, onEvent = onEvent, darkTheme = true) }
         // Use the initial layout. Idle processing would drive looping animations.
         view.measure(
-            MeasureSpec.makeMeasureSpec(804, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(widthDp * 2, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(1748, MeasureSpec.EXACTLY)
         )
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
