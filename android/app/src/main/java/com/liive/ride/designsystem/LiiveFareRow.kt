@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 @Composable
 fun LiiveFareRow(label: String, amount: String, muted: Boolean = false, total: Boolean = false) {
     val c = LiiveTheme.colors
+    val style = if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
+    val rowStyle = style.sheetLabel()
     Row(
         Modifier
             .fillMaxWidth()
@@ -30,7 +32,7 @@ fun LiiveFareRow(label: String, amount: String, muted: Boolean = false, total: B
                 muted -> c.textTertiary
                 else -> c.textSecondary
             },
-            style = if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium.sheetLineHeight(),
+            style = rowStyle,
             fontWeight = if (total) FontWeight.SemiBold else FontWeight.Normal,
             modifier = Modifier.alignByBaseline()
         )
@@ -38,7 +40,7 @@ fun LiiveFareRow(label: String, amount: String, muted: Boolean = false, total: B
         Text(
             amount,
             color = c.text,
-            style = (if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium.sheetLineHeight()).tabularNumbers(),
+            style = rowStyle.tabularNumbers(),
             fontWeight = if (total) FontWeight.Bold else FontWeight.Medium,
             modifier = Modifier.alignByBaseline()
         )

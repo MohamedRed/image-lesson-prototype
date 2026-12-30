@@ -17,11 +17,13 @@ public struct LiiveFareRow: View {
         HStack(alignment: .firstTextBaseline, spacing: LiiveFareRowLayout.contentGap) {
             Text(label)
                 .font(total ? LiiveFont.headline : LiiveFont.subhead)
+                .tracking(LiiveFont.Tracking.inherited)
                 .fontWeight(total ? .semibold : .regular)
                 .foregroundColor(labelColor)
             Spacer()
             Text(amount)
                 .font((total ? LiiveFont.headline : LiiveFont.subhead).monospacedDigit())
+                .tracking(LiiveFont.Tracking.inherited)
                 .fontWeight(total ? .bold : .medium)
                 .foregroundColor(LiiveColor.text)
         }

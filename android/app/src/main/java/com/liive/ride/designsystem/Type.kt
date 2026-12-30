@@ -60,9 +60,8 @@ val LiiveType = Typography(
 fun TextStyle.sheetLineHeight(): TextStyle = copy(lineHeight = LiiveType.bodyLarge.lineHeight)
 
 // Inline sheet text inherits --type-body-tracking from TIDE base.css.
-val LiiveInheritedTracking = (-0.43).sp
-val LiiveSheetMeta = LiiveType.titleMedium.sheetLineHeight().copy(
-    fontSize = 14.sp,
-    letterSpacing = LiiveInheritedTracking
-)
+private val LiiveInheritedTracking = (-0.43).sp
+fun TextStyle.sheetLabel(): TextStyle = sheetLineHeight().copy(letterSpacing = LiiveInheritedTracking)
+
+val LiiveSheetMeta = LiiveType.titleMedium.sheetLabel().copy(fontSize = 14.sp)
 val LiiveSheetMetaSemibold = LiiveSheetMeta.copy(fontWeight = FontWeight.SemiBold)

@@ -122,6 +122,7 @@ struct RideEnrouteSheetView: View {
                     .foregroundColor(LiiveColor.accent)
                 Text("Multi-leg journey")
                     .font(LiiveFont.subhead.weight(.semibold))
+                    .tracking(LiiveFont.Tracking.inherited)
                     .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.text)
             }
@@ -136,6 +137,7 @@ struct RideEnrouteSheetView: View {
                     .foregroundColor(LiiveColor.warning)
                 Text(transferStatus)
                     .font(LiiveFont.footnote)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
             }
@@ -173,6 +175,7 @@ struct RideCompleteSheetView: View {
                     .padding(.top, RideSheetLayout.sectionGap)
                 Text("\(fare.total.ridePrice) paid to \(driver.firstName) · receipt sent")
                     .font(LiiveFont.subhead.monospacedDigit())
+                    .tracking(LiiveFont.Tracking.inherited)
                     .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
                     .padding(.top, RideSheetLayout.inlineGap)
@@ -198,6 +201,7 @@ struct RideCompleteSheetView: View {
                         .foregroundColor(LiiveColor.text)
                     Text("\(config.destinationName) · \(trip.completedDuration) · \(trip.completedDistance)")
                         .font(LiiveFont.footnote.monospacedDigit())
+                        .tracking(LiiveFont.Tracking.inherited)
                         .frame(minHeight: LiiveLineHeight.body)
                         .foregroundColor(LiiveColor.textSecondary)
                 }
@@ -239,6 +243,7 @@ struct RideCompleteSheetView: View {
             }
             Text("Secured by Stripe")
                 .font(LiiveFont.caption1)
+                .tracking(LiiveFont.Tracking.inherited)
                 .frame(minHeight: LiiveLineHeight.body)
                 .foregroundColor(LiiveColor.textTertiary)
                 .frame(maxWidth: .infinity)

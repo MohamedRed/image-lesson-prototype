@@ -74,7 +74,7 @@ fun RideOptionsSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
     val c = LiiveTheme.colors
     LiiveBottomSheet(modifier = Modifier.testTag(RideTestTags.OptionsSheet)) {
         Row(
-            Modifier.fillMaxWidth().padding(bottom = RideSheetLayout.headerBottomPadding),
+            Modifier.fillMaxWidth().padding(bottom = RideSheetLayout.sectionGap),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -95,13 +95,13 @@ fun RideOptionsSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
             Spacer(Modifier.width(RideSheetLayout.rowGap))
             Column(Modifier.weight(1f)) {
                 Text("Choose your ride", color = c.text, style = MaterialTheme.typography.headlineSmall)
-                Text("to ${state.destination?.title ?: "Union Square"}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+                Text("to ${state.destination?.title ?: "Union Square"}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLabel())
             }
         }
 
         Column(
             verticalArrangement = Arrangement.spacedBy(RideSheetLayout.tierSpacing),
-            modifier = Modifier.padding(bottom = RideSheetLayout.sectionGap)
+            modifier = Modifier.padding(bottom = RideSheetLayout.headerBottomPadding)
         ) {
             RideTier.entries.forEach { tier ->
                 RideTierRow(tier = tier, selected = tier == state.config.tier) { onEvent(RideEvent.SelectTier(tier)) }
@@ -160,19 +160,19 @@ private fun RideTierRow(tier: RideTier, selected: Boolean, onClick: () -> Unit) 
         LiiveIconCircle(tier.icon, color = if (selected) IconCircleColor.Accent else IconCircleColor.Neutral)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RideSheetLayout.inlineGap)) {
-                Text(tier.displayName, color = c.text, style = MaterialTheme.typography.titleLarge)
+                Text(tier.displayName, color = c.text, style = MaterialTheme.typography.titleLarge.sheetLabel())
                 if (tier.multiLeg) LiiveBadge("2 legs", BadgeColor.Warning)
             }
-            Text(tier.detail, color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(tier.detail, color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLabel())
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 tier.price.ridePrice(),
                 color = c.text,
-                style = MaterialTheme.typography.titleLarge.tabularNumbers(),
+                style = MaterialTheme.typography.titleLarge.sheetLabel().tabularNumbers(),
                 fontWeight = FontWeight.Bold
             )
-            Text(tier.eta, color = c.textSecondary, style = MaterialTheme.typography.labelMedium.tabularNumbers())
+            Text(tier.eta, color = c.textSecondary, style = MaterialTheme.typography.labelMedium.sheetLabel().tabularNumbers())
         }
     }
 }

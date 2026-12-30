@@ -93,12 +93,14 @@ struct RideOptionsSheetView: View {
             }
             .buttonStyle(.plain)
 
-            VStack(alignment: .leading, spacing: RideSheetLayout.compactGap) {
+            VStack(alignment: .leading, spacing: RideSheetLayout.stackedSpacing) {
                 Text("Choose your ride")
                     .liiveStyle(.title3)
                     .foregroundColor(LiiveColor.text)
                 Text("to \(state.destination?.title ?? "Union Square")")
                     .font(LiiveFont.footnote)
+                    .tracking(LiiveFont.Tracking.inherited)
+                    .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
             }
             Spacer()
@@ -169,6 +171,7 @@ private struct RideTierRow: View {
                     HStack(spacing: RideSheetLayout.inlineGap) {
                         Text(tier.name)
                             .font(LiiveFont.headline)
+                            .tracking(LiiveFont.Tracking.inherited)
                             .foregroundColor(LiiveColor.text)
                         if tier.isMultiLeg {
                             LiiveBadge("2 legs", color: .warning)
@@ -176,16 +179,19 @@ private struct RideTierRow: View {
                     }
                     Text(tier.detail)
                         .font(LiiveFont.footnote)
+                        .tracking(LiiveFont.Tracking.inherited)
                         .foregroundColor(LiiveColor.textSecondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: RideSheetLayout.compactGap) {
                     Text(tier.price.ridePrice)
                         .font(LiiveFont.headline.monospacedDigit())
+                        .tracking(LiiveFont.Tracking.inherited)
                         .fontWeight(.bold)
                         .foregroundColor(LiiveColor.text)
                     Text(tier.eta)
                         .font(LiiveFont.caption1.monospacedDigit())
+                        .tracking(LiiveFont.Tracking.inherited)
                         .foregroundColor(LiiveColor.textSecondary)
                 }
             }

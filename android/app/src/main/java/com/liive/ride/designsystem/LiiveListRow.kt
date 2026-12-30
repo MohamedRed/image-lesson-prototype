@@ -78,9 +78,7 @@ fun LiiveListRow(
                     Text(
                         subtitle,
                         color = c.textSecondary,
-                        style = MaterialTheme.typography.bodySmall.sheetLineHeight().copy(
-                            letterSpacing = LiiveInheritedTracking
-                        ),
+                        style = MaterialTheme.typography.bodySmall.sheetLabel(),
                         maxLines = 2
                     )
                 }

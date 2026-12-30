@@ -28,7 +28,7 @@ internal object RideSheetLayout {
 
     val tierSpacing = LiiveSpacing.s
     // Compose draws the tier border inside its bounds. Reserve its inset around the content.
-    val tierRowPadding = LiiveSpacing.m + LiiveSpacing.xs2
+    val tierRowPadding = LiiveSpacing.m + selectedBorderWidth
 
     val matchingDotCount = 3
     val matchingDotSize = LiiveSpacing.s + LiiveSpacing.xs2 / 2

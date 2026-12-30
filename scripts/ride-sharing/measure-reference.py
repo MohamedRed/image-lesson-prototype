@@ -124,6 +124,8 @@ enroute = [
     ("avatar", (10, 487, 98, 592), aqua),
     ("stars", (100, 492, 242, 590), amber),
     ("ETA", (235, 493, 323, 577), aqua),
+    ("journey-title", (48, 610, 280, 646), white),
+    ("transfer-status", (48, 716, 380, 756), secondary_text),
     ("cancel-ride", (206, 749, 390, 844), danger_text),
 ]
 controls = {
@@ -135,6 +137,9 @@ controls = {
     "02": [
         ("options-title", (50, 222, 300, 263), white),
         ("pool", (5, 283, 397, 371), aqua),
+        ("pool-detail", (75, 333, 300, 363), secondary_text),
+        ("premium-detail", (75, 411, 300, 443), secondary_text),
+        ("exclusive-detail", (75, 491, 300, 521), secondary_text),
         ("pool-subtitle", (73, 674, 310, 714), secondary_text),
         ("confirm", (0, 758, 402, 846), aqua),
     ],
@@ -147,11 +152,16 @@ controls = {
     "05": enroute + [("car", (160, 205, 260, 268), white)],
     "06": [
         ("arrived", (0, 352, 60, 413), mint),
+        ("fare-label", (19, 424, 160, 462), secondary_text),
+        ("tax-label", (19, 464, 160, 497), secondary_text),
+        ("total", (260, 537, 380, 579), white),
+        ("rate", (115, 649, 284, 691), secondary_text),
         ("pay", (0, 720, 402, 814), aqua),
     ],
     "07": [
         ("flag", (140, 590, 260, 685), mint),
         ("receipt-title", (38, 681, 364, 727), white),
+        ("receipt-detail", (42, 719, 360, 761), secondary_text),
         ("done", (0, 758, 402, 846), aqua),
     ],
     "08": [
