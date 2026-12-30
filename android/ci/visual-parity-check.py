@@ -7,9 +7,9 @@ for CI to verify and that protect the Appetize/Claude parity evidence.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVER_CARD = ROOT / "app/src/main/java/com/liive/ride/designsystem/LiiveDriverCard.kt"
+DESIGN_SYSTEM = ROOT / "app/src/main/java/com/liive/ride/designsystem"
 
-source = DRIVER_CARD.read_text()
+source = (DESIGN_SYSTEM / "LiiveDriverCard.kt").read_text()
 
 required_snippets = {
     "driver name should use titleMedium so `John Driver` does not truncate in the Pixel/Appetize card":
@@ -21,6 +21,20 @@ required_snippets = {
 }
 
 missing = [message for message, snippet in required_snippets.items() if snippet not in source]
+
+marker = (DESIGN_SYSTEM / "LiiveMapMarker.kt").read_text()
+label = marker.partition("fun MarkerLabel(")[2].partition("\n}")[0]
+if ".fillMaxWidth(" in label or ".fillMaxSize(" in label:
+    missing.append("map marker labels must wrap padded text instead of expanding to the width cap")
+if ".drawBehind" not in label or "size.width" not in label:
+    missing.append("draw the marker accent at the measured label width without a layout child")
+if not all((
+    ".widthIn(max = LiiveMapMarkerLayout.MaxLabelWidth)" in marker,
+    "maxLines = 1" in label,
+    "TextOverflow.Ellipsis" in label,
+)):
+    missing.append("keep long marker labels bounded to one line")
+
 if missing:
     for message in missing:
         print(f"visual parity check failed: {message}")

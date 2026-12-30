@@ -6,8 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,12 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun LiiveMapMarker(kind: MapMarkerKind, label: String? = null) {
@@ -127,30 +128,30 @@ private fun PointerTail(color: Color, modifier: Modifier = Modifier) {
 private fun MarkerLabel(label: String, color: Color) {
     val c = LiiveTheme.colors
 
-    Box(
-        Modifier
+    Text(
+        text = label,
+        color = c.text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
             .shadow(LiiveElevation.small, LiiveRadius.full)
             .clip(LiiveRadius.full)
             .background(c.surface)
-    ) {
-        Text(
-            label,
-            color = c.text,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            modifier = Modifier.padding(
+            .drawBehind {
+                val height = LiiveMapMarkerLayout.LabelIndicatorHeight.toPx()
+                drawRect(
+                    color = color,
+                    topLeft = Offset(0f, size.height - height),
+                    size = Size(size.width, height)
+                )
+            }
+            .padding(
                 horizontal = LiiveMapMarkerLayout.LabelHorizontalPadding,
                 vertical = LiiveMapMarkerLayout.LabelVerticalPadding
             )
-        )
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(LiiveMapMarkerLayout.LabelIndicatorHeight)
-                .background(color)
-        )
-    }
+    )
 }
 
 private object LiiveMapMarkerLayout {
