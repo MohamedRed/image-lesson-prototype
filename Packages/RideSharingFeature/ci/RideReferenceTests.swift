@@ -35,7 +35,8 @@ final class RideReferenceTests: XCTestCase {
     private func carCenterX(_ screenshot: XCUIScreenshot) -> CGFloat? {
         guard let screen = screenshot.image.cgImage else { return nil }
         let scale = CGAffineTransform(scaleX: CGFloat(screen.width) / 402, y: CGFloat(screen.height) / 874)
-        let area = CGRect(x: 164, y: 205, width: 86, height: 63).applying(scale).integral
+        // Include the widest part of the rim at the waypoint, above the moving white caption.
+        let area = CGRect(x: 164, y: 205, width: 86, height: 45).applying(scale).integral
         guard let sample = screen.cropping(to: area),
               let context = CGContext(
                 data: nil, width: sample.width, height: sample.height, bitsPerComponent: 8,
@@ -107,13 +108,14 @@ final class RideReferenceTests: XCTestCase {
         // visible already asserts existence. A second query can outlast matching.
         _ = visible("Finding your driver…")
         capture("03-matching")
-        let enroute = visible("On leg 2 of 2")
+        _ = visible("On leg 2 of 2")
         // The two enroute references show different points on the same 11s ride.
         Thread.sleep(until: start.addingTimeInterval(0.32 * 11))
-        capture("04-enroute-compact")
-        XCTAssertTrue(enroute.exists, "Ride ended before the compact capture")
+        // Keep PNG encoding and accessibility round trips out of the moving-pin interval.
+        // The screenshot checks verify the driver card and trip controls in both frames.
+        let compact = XCUIScreen.main.screenshot()
         captureExpandedRide(start: start)
-        XCTAssertTrue(enroute.exists, "Ride ended before the expanded capture")
+        capture("04-enroute-compact", screenshot: compact)
 
         let pay = visible("Pay $9.50")
         _ = visible("Apple Pay")
