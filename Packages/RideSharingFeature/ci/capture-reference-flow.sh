@@ -9,12 +9,6 @@ result="$RUNNER_TEMP/ride.xcresult"
 mkdir -p "$out"
 
 python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.3.0
-measure() {
-    PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$@"
-}
-
-snapshot_result=0
-measure "$RUNNER_TEMP/liive-ride-ios-snapshots" swiftui || snapshot_result=$?
 
 device=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
@@ -66,5 +60,4 @@ for test in json.loads((source / "manifest.json").read_text()):
             print("captured", name)
 PY
 if (( test_result != 0 )); then exit "$test_result"; fi
-measure "$out" ios
-exit "$snapshot_result"
+PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$out" ios

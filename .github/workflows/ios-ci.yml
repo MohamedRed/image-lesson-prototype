@@ -26,8 +26,7 @@ concurrency:
 jobs:
   liive-ride-swift-checks:
     name: Liive Ride Swift Checks
-    # Keep parity captures on the standard Intel simulator pool, independent of arm64 capacity.
-    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/liive-ride-screen-parity' && 'macos-15-intel' || 'macos-15' }}
+    runs-on: macos-15
     timeout-minutes: 30
 
     steps:
@@ -64,12 +63,27 @@ jobs:
           path: ${{ runner.temp }}/LiiveRide-offline-unsigned.ipa
           if-no-files-found: error
 
-      - name: Capture the offline Pool flow in iPhone Simulator
+      - name: Compare dark SwiftUI snapshots with the eight references
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/liive-ride-screen-parity'
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.3.0
+          PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$RUNNER_TEMP/liive-ride-ios-snapshots" swiftui
+
+  liive-ride-iphone-flow:
+    name: Liive Ride iPhone Simulator
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/liive-ride-screen-parity'
+    runs-on: ${{ github.event_name == 'push' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Capture the offline Pool flow in iPhone Simulator
         run: bash Packages/RideSharingFeature/ci/capture-reference-flow.sh
 
       - name: Upload iPhone Simulator captures
-        if: always() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/liive-ride-screen-parity')
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: liive-ride-iphone-screenshots
