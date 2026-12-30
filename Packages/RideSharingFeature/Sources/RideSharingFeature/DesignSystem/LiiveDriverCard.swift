@@ -76,6 +76,7 @@ public struct LiiveDriverCard<Trailing: View>: View {
                         }
                     }
                     .font(LiiveFont.sheetMeta)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .lineLimit(1)
                     .frame(minHeight: LiiveLineHeight.body)
                     .padding(.top, LiiveDriverCardLayout.secondaryLineTopPadding)

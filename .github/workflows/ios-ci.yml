@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - codex/liive-ride-screen-parity
     paths:
       - ".github/workflows/ios-ci.yml"
       - "Packages/RideSharingFeature/**"
@@ -63,11 +64,11 @@ jobs:
           if-no-files-found: error
 
       - name: Capture the offline Pool flow in iPhone Simulator
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/liive-ride-screen-parity'
         run: bash Packages/RideSharingFeature/ci/capture-reference-flow.sh
 
       - name: Upload iPhone Simulator captures
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/liive-ride-screen-parity')
         uses: actions/upload-artifact@v4
         with:
           name: liive-ride-iphone-screenshots

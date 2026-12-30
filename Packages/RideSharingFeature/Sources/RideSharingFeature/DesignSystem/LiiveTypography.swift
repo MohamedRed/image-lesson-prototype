@@ -39,6 +39,8 @@ public enum LiiveFont {
         public static let title3: CGFloat = -0.4
         public static let headline: CGFloat = -0.3
         public static let body: CGFloat = -0.2
+        // Inline sheet text inherits --type-body-tracking from TIDE base.css.
+        public static let inherited: CGFloat = -0.43
     }
 }
 

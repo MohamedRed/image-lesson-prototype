@@ -31,6 +31,7 @@ struct RideMatchingSheetView: View {
                     .foregroundColor(LiiveColor.text)
                 Text("Matching you with a nearby\(config.femaleOnly ? " female-only" : "") \(config.tier.rawValue) driver and reserving a legal curb.")
                     .font(LiiveFont.sheetMeta)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .foregroundColor(LiiveColor.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(LiiveSpacing.xs)
@@ -74,6 +75,7 @@ struct RideEnrouteSheetView: View {
                 Spacer()
                 Text("to \(config.destinationName)")
                     .font(LiiveFont.sheetMeta)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .foregroundColor(LiiveColor.textSecondary)
             }
             .padding(.bottom, RideSheetLayout.headerBottomPadding)
@@ -249,6 +251,7 @@ struct RideCompleteSheetView: View {
         VStack(spacing: RideSheetLayout.controlGap) {
             Text("Rate your driver")
                 .font(LiiveFont.sheetMeta)
+                .tracking(LiiveFont.Tracking.inherited)
                 .frame(minHeight: LiiveLineHeight.body)
                 .foregroundColor(LiiveColor.textSecondary)
             HStack(spacing: RideSheetLayout.inlineGap) {

@@ -12,6 +12,7 @@ struct RideDestinationSheetView: View {
                 Spacer()
                 Text("Now ▾")
                     .font(LiiveFont.sheetMetaSemibold)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .foregroundColor(LiiveColor.accent)
             }
             .padding(.bottom, RideSheetLayout.headerBottomPadding)

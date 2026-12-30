@@ -46,6 +46,7 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
                     if let subtitle {
                         Text(subtitle)
                             .font(LiiveFont.footnote)
+                            .tracking(LiiveFont.Tracking.inherited)
                             .foregroundColor(LiiveColor.textSecondary)
                             .lineLimit(2)
                             .frame(minHeight: LiiveLineHeight.body)

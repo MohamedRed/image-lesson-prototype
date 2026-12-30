@@ -14,9 +14,11 @@ struct RideSOSConfirmationView: View {
                     .foregroundColor(LiiveColor.text)
                 Text("This will immediately alert emergency services and your emergency contacts. Are you sure?")
                     .font(LiiveFont.sheetMeta)
+                    .tracking(LiiveFont.Tracking.inherited)
                     .foregroundColor(LiiveColor.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(LiiveSpacing.xs)
+                    .frame(minHeight: LiiveLineHeight.body * 3)
                     .padding(.top, RideSheetLayout.sosMessageTopPadding)
                     .padding(.bottom, RideSheetLayout.sosMessageBottomPadding)
                 VStack(spacing: RideSheetLayout.sosButtonGap) {

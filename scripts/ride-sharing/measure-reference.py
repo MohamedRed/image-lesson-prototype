@@ -130,6 +130,7 @@ controls = {
     "01": [
         ("where-to", (10, 450, 225, 501), white),
         ("union-square", (70, 692, 335, 752), white),
+        ("address", (75, 728, 284, 755), secondary_text),
     ],
     "02": [
         ("options-title", (50, 222, 300, 263), white),
@@ -137,7 +138,11 @@ controls = {
         ("pool-subtitle", (73, 674, 310, 714), secondary_text),
         ("confirm", (0, 758, 402, 846), aqua),
     ],
-    "03": [sos, ("matching-title", (45, 616, 357, 668), white)],
+    "03": [
+        sos,
+        ("matching-title", (45, 616, 357, 668), white),
+        ("matching-description", (40, 665, 362, 713), secondary_text),
+    ],
     "04": enroute + [("car", (110, 379, 191, 417), white)],
     "05": enroute + [("car", (160, 205, 260, 268), white)],
     "06": [
@@ -151,6 +156,7 @@ controls = {
     ],
     "08": [
         ("alert-title", (68, 313, 334, 367), white),
+        ("alert-message", (68, 360, 334, 434), secondary_text),
         ("emergency", (48, 421, 354, 506), coral),
         ("cancel", (112, 504, 290, 555), aqua),
     ],
@@ -173,11 +179,15 @@ def bounds(image, region, match):
             round(right * 402 / width), round(bottom * 874 / height))
 
 
-def report_controls(name, reference, actual, issues):
+def report_controls(name, reference, actual, issues, platform=None):
     for label, region, match in controls[name[:2]]:
         expected = bounds(reference, region, match)
         observed = bounds(actual, region, match)
         print(f"Bounds {name} {label} actual={observed} reference={expected}")
+        # Text bounds apply to the fixed viewport. Device navigation can shift the sheet.
+        if platform != "android" and label in ("pool-subtitle", "alert-title"):
+            if not observed or any(abs(a - b) > 4 for a, b in zip(observed, expected)):
+                issues.append(f"{name}: {label} missing or displaced by more than 4 units")
         # A wrap beneath the driver's name shifts the rating left by about 55 points.
         if label == "stars" and (not observed or abs(observed[0] - expected[0]) > 8):
             issues.append(f"{name}: rating missing or no longer beside driver name")
@@ -202,7 +212,7 @@ def measure(directory, platform):
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
-            report_controls(name, reference, actual, issues)
+            report_controls(name, reference, actual, issues, platform)
             # The live Android system navigation inset varies with the emulator profile.
             if platform != "android" and abs(result - target) > 4:
                 issues.append(f"{name}: sheet or dialog displaced by more than 4{unit}")
