@@ -23,8 +23,8 @@ def panel_top(image, dialog, platform=None):
     pixels = image.load()
     # Sample the side gutter, away from the nav bar and the controls.
     sample = (width // 5, height // 2) if dialog else (width // 50, height * 9 // 10)
-    if not dialog and platform in ("swiftui", "ios"):
-        # Same inset as the Swift snapshot reader, above the iPhone home indicator.
+    if not dialog and platform in ("swiftui", "ios", "compose"):
+        # Same inset as the Swift snapshot reader, away from the curved corners.
         sample = (width // 4, height * 97 // 100)
     target = pixels[sample][:3]
     columns = range(0, width, max(1, width // 100))
@@ -91,7 +91,9 @@ def destination_accent(image):
 def measure(directory, platform):
     from PIL import Image
 
-    scale, unit = {"android": (2, "dp"), "ios": (3, "pt"), "swiftui": (2, "pt")}[platform]
+    scale, unit = {
+        "android": (2, "dp"), "compose": (2, "dp"), "ios": (3, "pt"), "swiftui": (2, "pt")
+    }[platform]
     suffix = "-dark.png" if platform == "swiftui" else ".png"
     issues = []
     print(f"Comparing {platform} to the eight TIDE references")

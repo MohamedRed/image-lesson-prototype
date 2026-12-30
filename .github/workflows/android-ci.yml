@@ -14,6 +14,11 @@ on:
       - "android/**"
       - "Liive Ride Design System/**"
   workflow_dispatch:
+    inputs:
+      capture_emulator:
+        description: Run the interactive software emulator in addition to Compose snapshots
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,8 +28,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android-reference-flow:
+  android-compose-snapshots:
     if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Render offline Compose fixtures with Robolectric native graphics
+        run: |
+          android/gradlew -p android --no-daemon --no-configuration-cache --console=plain \
+            --init-script "$PWD/android/ci/compose-snapshots.init.gradle" \
+            :app:testDebugUnitTest --tests com.liive.ride.RideComposeSnapshotsTest
+      - name: Compare Compose renders with the reference JPGs
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.2.0
+          PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py android/app/build/ride-snapshots compose
+      - name: Upload Compose renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liive-ride-compose-snapshots
+          path: android/app/build/ride-snapshots/*.png
+          if-no-files-found: error
+
+  android-reference-flow:
+    if: github.event_name == 'workflow_dispatch' && inputs.capture_emulator
     needs: android-build-and-unit-tests
     runs-on: ubuntu-latest
     timeout-minutes: 20

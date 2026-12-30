@@ -1,0 +1,16 @@
+// Loaded only by the manual snapshot task. Keep the APK and instrumentation setup untouched.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.android.testOptions.unitTests.includeAndroidResources = true
+            project.android.sourceSets.getByName('test').java.srcDir(project.rootProject.file('ci/compose'))
+            project.dependencies.add('testImplementation', 'org.robolectric:robolectric:4.16.1')
+            project.tasks.withType(Test).configureEach {
+                maxHeapSize = '2g'
+                systemProperty 'ride.snapshot.dir', project.layout.buildDirectory.dir('ride-snapshots').get().asFile
+                outputs.dir(project.layout.buildDirectory.dir('ride-snapshots'))
+                testLogging.exceptionFormat = 'full'
+            }
+        }
+    }
+}
