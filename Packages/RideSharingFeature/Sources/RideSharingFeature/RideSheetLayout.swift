@@ -49,7 +49,7 @@ enum RideSheetLayout {
     static let paymentSectionGap = LiiveSpacing.m
     static let securityCopyTopPadding = rowGap
 
-    static let ratingBottomPadding = LiiveSpacing.l
+    static let ratingBottomPadding = LiiveSpacing.xl
     static let ratingStarSize = LiiveSpacing.xxxl - LiiveSpacing.xs
     static let ratingStarPadding = LiiveSpacing.xs2
 

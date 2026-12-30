@@ -55,7 +55,7 @@ internal object RideSheetLayout {
     val securityCopyTopPadding = rowGap
 
     val ratingTopPadding = LiiveSpacing.m
-    val ratingBottomPadding = LiiveSpacing.l
+    val ratingBottomPadding = LiiveSpacing.xl
     val ratingStarSize = LiiveSpacing.xxxl - LiiveSpacing.xs
     val ratingStarPadding = LiiveSpacing.xs2
 

@@ -56,7 +56,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: liive-ride-compose-snapshots
-          path: android/app/build/ride-snapshots/*.png
+          path: |
+            android/app/build/ride-snapshots/*.png
+            android/app/build/ride-snapshots/comparison.html
           if-no-files-found: error
 
   android-reference-flow:

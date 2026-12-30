@@ -30,36 +30,53 @@ final class RideReferenceTests: XCTestCase {
         add(attachment)
     }
 
-    // In reference 05 the white rim of the moving pin reaches y=226 at x=205.
-    // The teal route never crosses the white threshold in this part of the map.
-    private func carReachedWaypoint(_ screenshot: XCUIScreenshot) -> Bool {
-        guard let screen = screenshot.image.cgImage else { return false }
+    // The white pin moves left to right along the second leg. Its outline is
+    // brighter than the teal route and streets inside this part of the map.
+    private func carCenterX(_ screenshot: XCUIScreenshot) -> CGFloat? {
+        guard let screen = screenshot.image.cgImage else { return nil }
         let scale = CGAffineTransform(scaleX: CGFloat(screen.width) / 402, y: CGFloat(screen.height) / 874)
-        let area = CGRect(x: 190, y: 210, width: 30, height: 20).applying(scale).integral
+        let area = CGRect(x: 164, y: 205, width: 86, height: 63).applying(scale).integral
         guard let sample = screen.cropping(to: area),
               let context = CGContext(
                 data: nil, width: sample.width, height: sample.height, bitsPerComponent: 8,
                 bytesPerRow: sample.width * 4, space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-              ), let data = context.data else { return false }
+              ), let data = context.data else { return nil }
         context.draw(sample, in: CGRect(origin: .zero, size: area.size))
         let rgb = data.assumingMemoryBound(to: UInt8.self)
-        return stride(from: 0, to: context.bytesPerRow * sample.height, by: 4).contains { i in
-            min(rgb[i], rgb[i + 1], rgb[i + 2]) > 160
+        var left = sample.width
+        var right = 0
+        for i in stride(from: 0, to: context.bytesPerRow * sample.height, by: 4) {
+            guard min(rgb[i], rgb[i + 1], rgb[i + 2]) > 160 else { continue }
+            let x = (i % context.bytesPerRow) / 4
+            left = min(left, x)
+            right = max(right, x + 1)
         }
+        let width = CGFloat(right - left) / scale.a
+        guard (34...42).contains(width) else { return nil }
+        return (area.minX + CGFloat(left + right) / 2) / scale.a
     }
 
     private func captureExpandedRide(start: Date) {
-        // Wait for the visible waypoint instead of assuming dispatch and animations start on the tap.
-        Thread.sleep(until: start.addingTimeInterval(0.70 * 11))
+        // Use the nearer of the two original frames bracketing the fixture's 75% waypoint.
+        let waypoint: CGFloat = 205
+        var preceding: (frame: XCUIScreenshot, x: CGFloat)?
+        Thread.sleep(until: start.addingTimeInterval(0.66 * 11))
         let deadline = start.addingTimeInterval(11)
         repeat {
             let frame = XCUIScreen.main.screenshot()
-            if carReachedWaypoint(frame) {
-                capture("05-enroute-expanded", screenshot: frame)
-                return
+            if let x = carCenterX(frame) {
+                if x >= waypoint {
+                    if let preceding, waypoint - preceding.x < x - waypoint {
+                        capture("05-enroute-expanded", screenshot: preceding.frame)
+                    } else {
+                        capture("05-enroute-expanded", screenshot: frame)
+                    }
+                    return
+                }
+                preceding = (frame, x)
             }
-            Thread.sleep(forTimeInterval: 0.04)
+            Thread.sleep(forTimeInterval: 0.02)
         } while Date() < deadline
         XCTFail("The moving car did not reach the expanded ride waypoint")
     }

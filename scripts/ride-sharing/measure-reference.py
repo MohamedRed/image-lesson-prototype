@@ -102,6 +102,10 @@ def white(r, g, b):
     return min(r, g, b) > 160
 
 
+def muted_fill(r, g, b):
+    return 22 <= r <= 50 and 45 <= g <= 70 and 52 <= b <= 82
+
+
 def secondary_text(r, g, b):
     return 85 < r < 176 and abs(b - r) < 40
 
@@ -156,6 +160,7 @@ controls = {
         ("tax-label", (19, 464, 160, 497), secondary_text),
         ("total", (260, 537, 380, 579), white),
         ("rate", (115, 649, 284, 691), secondary_text),
+        ("rating-stars", (101, 688, 300, 730), muted_fill),
         ("pay", (0, 720, 402, 814), aqua),
     ],
     "07": [
@@ -194,15 +199,28 @@ def report_controls(name, reference, actual, issues, platform=None):
         expected = bounds(reference, region, match)
         observed = bounds(actual, region, match)
         print(f"Bounds {name} {label} actual={observed} reference={expected}")
-        # Text bounds apply to the fixed viewport. Device navigation can shift the sheet.
-        if platform != "android" and label in ("pool-subtitle", "alert-title", "journey-title", "receipt-detail"):
+        # Interactive captures can land between ticks of the moving car.
+        moving = label == "car" and platform == "ios"
+        if not expected:
+            raise ValueError(f"{name}: reference region for {label} is empty")
+        if moving and not observed:
+            issues.append(f"{name}: moving car missing")
+        if platform != "android" and not moving:
             if not observed or any(abs(a - b) > 4 for a, b in zip(observed, expected)):
                 issues.append(f"{name}: {label} missing or displaced by more than 4 units")
             elif label == "receipt-detail" and abs((observed[2] - observed[0]) - (expected[2] - expected[0])) > 4:
                 issues.append(f"{name}: receipt caption width differs by more than 4 units")
         # A wrap beneath the driver's name shifts the rating left by about 55 points.
-        if label == "stars" and (not observed or abs(observed[0] - expected[0]) > 8):
+        if platform == "android" and label == "stars" and (not observed or abs(observed[0] - expected[0]) > 8):
             issues.append(f"{name}: rating missing or no longer beside driver name")
+
+
+def grabber(image, top):
+    # Measure the 36 × 5 handle separately from the sheet's low-contrast edge.
+    rect = bounds(image, (177, top + 1, 225, top + 18), muted_fill)
+    if not rect or abs(rect[2] - rect[0] - 36) > 3:
+        raise ValueError(f"Missing or malformed handle near {top}: {rect}")
+    return rect
 
 
 def measure(directory, platform):
@@ -215,6 +233,10 @@ def measure(directory, platform):
     issues = []
     print(f"Comparing {platform} to the eight TIDE references")
     refs = Path(__file__).resolve().parents[2] / "Liive Ride Design System/references/claude-flow"
+    if platform in ("ios", "compose"):
+        from compare_captures import write_report
+
+        write_report(directory, platform, refs, FRAMES)
     for name, (left, top) in FRAMES.items():
         with Image.open(refs / f"{name}.jpg") as source, Image.open(directory / f"{name}{suffix}") as actual:
             if actual.size != (402 * scale, 874 * scale):
@@ -223,6 +245,15 @@ def measure(directory, platform):
             dialog = name.startswith("08")
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
+            if not dialog and platform != "android":
+                handle = grabber(reference, target)
+                actual_handle = grabber(actual, result)
+                # The reference kit places the handle 8 units below the top edge.
+                # JPEG ringing can move a background-only sample by several rows.
+                target = handle[1] - 8
+                print(f"Bounds {name} grabber actual={actual_handle} reference={handle}")
+                if any(abs(a - b) > 4 for a, b in zip(actual_handle, handle)):
+                    issues.append(f"{name}: sheet handle displaced by more than 4{unit}")
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
             report_controls(name, reference, actual, issues, platform)
             # The live Android system navigation inset varies with the emulator profile.

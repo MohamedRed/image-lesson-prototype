@@ -87,5 +87,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: liive-ride-iphone-screenshots
-          path: ${{ runner.temp }}/ride-simulator/*.png
+          path: |
+            ${{ runner.temp }}/ride-simulator/*.png
+            ${{ runner.temp }}/ride-simulator/comparison.html
           if-no-files-found: warn
