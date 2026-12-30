@@ -18,12 +18,15 @@ enum SnapshotGeometry {
     static func measure(_ image: NSBitmapImageRep, filename: String) -> String {
         let name = filename.replacingOccurrences(of: "-dark.png", with: "")
         guard let target = referenceTop[name] else { return "Geometry \(name) has no reference" }
-        let sample = image.colorAt(x: image.pixelsWide / 4, y: image.pixelsHigh * 97 / 100)
-            .flatMap { $0.usingColorSpace(.sRGB) }
-        let color = sample.map { pixel in
-            [pixel.redComponent, pixel.greenComponent, pixel.blueComponent, pixel.alphaComponent]
-                .map { Int(($0 * 255).rounded()) }
-        } ?? []
+        // Sample inside the sheet's bottom inset or the left padding of the centered dialog.
+        // This keeps the comparison local to the rendered bitmap's color profile.
+        let dialog = name == "08-sos-confirmation"
+        let x = dialog ? image.pixelsWide / 5 : image.pixelsWide / 4
+        let y = dialog ? image.pixelsHigh / 2 : image.pixelsHigh * 97 / 100
+        guard let surface = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else {
+            return "Geometry \(name) missing surface sample"
+        }
+        let tolerance = CGFloat(3) / 255
         let columns = Array(stride(from: 0, to: image.pixelsWide, by: 8))
         let threshold = columns.count * 57 / 100
         let scale = Double(image.pixelsHigh) / 874
@@ -33,19 +36,19 @@ enum SnapshotGeometry {
             var matches = 0
             for x in columns {
                 guard let pixel = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
-                // TIDE sheet (12,30,42) and dialog (14,30,42) differ from map ink.
-                if abs(pixel.redComponent * 255 - 12) <= 5,
-                   abs(pixel.greenComponent * 255 - 30) <= 4,
-                   abs(pixel.blueComponent * 255 - 42) <= 4 {
+                if abs(pixel.redComponent - surface.redComponent) <= tolerance,
+                   abs(pixel.greenComponent - surface.greenComponent) <= tolerance,
+                   abs(pixel.blueComponent - surface.blueComponent) <= tolerance {
                     matches += 1
                 }
             }
             consecutive = matches > threshold ? consecutive + 1 : 0
             if consecutive == requiredRows {
                 let top = Int((Double(y + 1 - consecutive) / scale).rounded())
-                return "Geometry \(name) top=\(top)pt reference=\(target)pt delta=\(top - target)pt bottomRGBA=\(color)"
+                guard top > 0 else { return "Geometry \(name) ambiguous full-height surface" }
+                return "Geometry \(name) top=\(top)pt reference=\(target)pt delta=\(top - target)pt"
             }
         }
-        return "Geometry \(name) surface undetected, bottomRGBA=\(color) size=\(image.pixelsWide)x\(image.pixelsHigh)"
+        return "Geometry \(name) surface undetected, size=\(image.pixelsWide)x\(image.pixelsHigh)"
     }
 }
