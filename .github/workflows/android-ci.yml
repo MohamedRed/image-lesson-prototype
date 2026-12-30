@@ -43,7 +43,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Render offline Compose fixtures with Robolectric native graphics
         run: |
-          android/gradlew -p android --no-daemon --no-configuration-cache --console=plain \
+          timeout 6m android/gradlew -p android --no-daemon --no-configuration-cache --console=plain \
             --init-script "$PWD/android/ci/compose-snapshots.init.gradle" \
             :app:testDebugUnitTest --tests com.liive.ride.RideComposeSnapshotsTest
       - name: Compare Compose renders with the reference JPGs
