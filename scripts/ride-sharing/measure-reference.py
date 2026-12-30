@@ -102,6 +102,10 @@ def white(r, g, b):
     return min(r, g, b) > 160
 
 
+def secondary_text(r, g, b):
+    return 85 < r < 176 and abs(b - r) < 40
+
+
 def mint(r, g, b):
     return r < 120 and g > 145 and b < 170 and g - b > 36
 
@@ -130,6 +134,7 @@ controls = {
     "02": [
         ("options-title", (50, 222, 300, 263), white),
         ("pool", (5, 283, 397, 371), aqua),
+        ("pool-subtitle", (73, 674, 310, 714), secondary_text),
         ("confirm", (0, 758, 402, 846), aqua),
     ],
     "03": [sos, ("matching-title", (45, 616, 357, 668), white)],

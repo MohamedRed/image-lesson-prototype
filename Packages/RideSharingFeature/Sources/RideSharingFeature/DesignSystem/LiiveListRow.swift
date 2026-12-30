@@ -51,7 +51,7 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
                             .frame(minHeight: LiiveLineHeight.body)
                     }
                 }
-                Spacer(minLength: LiiveListRowLayout.spacerMinLength)
+                Spacer(minLength: 0)
                 if let value {
                     Text(value)
                         .font(LiiveFont.body)
@@ -90,7 +90,6 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
 private enum LiiveListRowLayout {
     static let rowSpacing = LiiveSpacing.m
     static let textSpacing = LiiveSpacing.xs2 / 2
-    static let spacerMinLength = LiiveSpacing.s
     static let chevronIconSize = LiiveSpacing.l - LiiveSpacing.xs2
     static let horizontalPadding = LiiveSpacing.screenGutter
     static let verticalPadding = LiiveSpacing.s + LiiveSpacing.xs2

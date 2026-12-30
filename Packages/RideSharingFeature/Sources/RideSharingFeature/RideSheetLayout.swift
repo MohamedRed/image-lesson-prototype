@@ -24,7 +24,7 @@ enum RideSheetLayout {
     static let receiptIconSize = LiiveControl.xl
 
     static let tierSpacing = LiiveSpacing.s
-    static let tierRowPadding = LiiveSpacing.m
+    static let tierRowPadding = LiiveSpacing.m + selectedBorderWidth
 
     static let matchingDotCount = 3
     static let matchingDotSize = LiiveSpacing.s + LiiveSpacing.xs2 / 2

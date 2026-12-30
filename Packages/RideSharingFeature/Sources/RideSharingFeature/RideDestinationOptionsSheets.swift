@@ -102,7 +102,7 @@ struct RideOptionsSheetView: View {
             }
             Spacer()
         }
-        .padding(.bottom, RideSheetLayout.headerBottomPadding)
+        .padding(.bottom, RideSheetLayout.sectionGap)
     }
 
     private var tierPicker: some View {
@@ -113,7 +113,7 @@ struct RideOptionsSheetView: View {
                 }
             }
         }
-        .padding(.bottom, RideSheetLayout.sectionGap)
+        .padding(.bottom, RideSheetLayout.headerBottomPadding)
     }
 
     private var rideDetails: some View {
