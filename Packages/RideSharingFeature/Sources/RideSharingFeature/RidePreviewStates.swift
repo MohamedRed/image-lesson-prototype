@@ -5,7 +5,7 @@ public enum RidePreviewStates {
         ("01-destination", RideUIState()),
         ("02-options-pool", pool(.options)),
         ("03-matching", pool(.matching)),
-        ("04-enroute-compact", pool(.enroute, progress: 0.34)),
+        ("04-enroute-compact", pool(.enroute, progress: 0.32)),
         ("05-enroute-expanded", pool(.enroute, progress: 0.75)),
         ("06-payment", pool(.complete, progress: 1)),
         ("07-receipt", receipt),

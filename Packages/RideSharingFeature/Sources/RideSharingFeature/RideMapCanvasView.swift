@@ -46,7 +46,7 @@ struct RideMapCanvasView: View {
                 mapMarkers(size: size)
                 if phase == .matching {
                     RadarSweep()
-                        .position(markerPoint(RideMapGeometry.origin, in: size))
+                        .position(RideMapGeometry.markerPoint(RideMapGeometry.origin, in: size))
                 }
             }
             .ignoresSafeArea()
@@ -129,7 +129,7 @@ struct RideMapCanvasView: View {
     private func mapMarkers(size: CGSize) -> some View {
         if effectivePhase == .destination {
             CurrentLocationPulse()
-                .position(markerPoint(RideMapGeometry.origin, in: size))
+                .position(RideMapGeometry.markerPoint(RideMapGeometry.origin, in: size))
         }
         if showsRoute && !showsCar {
             bottomAnchoredMarker(kind: .origin, label: "Pickup", at: RideMapGeometry.origin, size: size)
@@ -156,7 +156,7 @@ struct RideMapCanvasView: View {
         at point: MapPoint,
         size: CGSize
     ) -> some View {
-        MapBottomAnchoredView(position: markerPoint(point, in: size)) {
+        MapBottomAnchoredView(position: RideMapGeometry.markerPoint(point, in: size)) {
             LiiveMapMarker(kind: kind, label: label)
         }
     }
@@ -170,10 +170,6 @@ struct RideMapCanvasView: View {
         let start = points[index]
         let end = points[index + 1]
         return MapPoint(x: start.x + (end.x - start.x) * local, y: start.y + (end.y - start.y) * local)
-    }
-
-    private func markerPoint(_ point: MapPoint, in size: CGSize) -> CGPoint {
-        MapSvgViewport(size: size).point(point)
     }
 }
 

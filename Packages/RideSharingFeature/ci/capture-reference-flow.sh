@@ -8,6 +8,11 @@ out="$RUNNER_TEMP/ride-simulator"
 result="$RUNNER_TEMP/ride.xcresult"
 mkdir -p "$out"
 
+python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.2.0
+measure() {
+    PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$@"
+}
+
 device=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
@@ -38,5 +43,5 @@ for test in json.loads((source / "manifest.json").read_text()):
             shutil.copyfile(source / item["exportedFileName"], output / name)
             print("captured", name)
 PY
-python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.2.0
-PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$out" ios
+measure "$out" ios
+measure "$RUNNER_TEMP/liive-ride-ios-snapshots" swiftui

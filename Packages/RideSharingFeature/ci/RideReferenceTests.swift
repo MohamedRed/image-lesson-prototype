@@ -40,7 +40,7 @@ final class RideReferenceTests: XCTestCase {
         let enroute = visible("On leg 2 of 2")
         let start = Date()
         // The two enroute references show different points on the same 11s ride.
-        for (progress, name) in [(0.34, "04-enroute-compact"), (0.75, "05-enroute-expanded")] {
+        for (progress, name) in [(0.32, "04-enroute-compact"), (0.75, "05-enroute-expanded")] {
             Thread.sleep(until: start.addingTimeInterval(progress * 11))
             capture(name)
             XCTAssertTrue(enroute.exists)

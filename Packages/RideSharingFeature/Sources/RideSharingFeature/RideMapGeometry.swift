@@ -3,6 +3,11 @@ import SwiftUI
 enum RideMapGeometry {
     static let viewportSize = MapSize(width: 402, height: 740)
 
+    // MapCanvas.jsx positions overlays as percentages above the cropped SVG streets.
+    static func markerPoint(_ point: MapPoint, in size: CGSize) -> CGPoint {
+        CGPoint(x: point.x / viewportSize.width * size.width, y: point.y / viewportSize.height * size.height)
+    }
+
     static let origin = MapPoint(x: 196, y: 470)
     static let destination = MapPoint(x: 250, y: 165)
     static let transfer = MapPoint(x: 150, y: 320)

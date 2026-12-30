@@ -6,6 +6,10 @@ internal object RideMapGeometry {
     const val MapWidth = 402f
     const val MapHeight = 740f
 
+    // MapCanvas.jsx positions overlays as percentages above the cropped SVG streets.
+    fun markerPoint(point: MapPoint, width: Float, height: Float) =
+        Offset(point.x / MapWidth * width, point.y / MapHeight * height)
+
     val Origin = MapPoint(196f, 470f)
     val Destination = MapPoint(250f, 165f)
     val Transfer = MapPoint(150f, 320f)

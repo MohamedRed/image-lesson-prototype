@@ -65,7 +65,7 @@ public struct LiiveMapMarker: View {
                 .fill(color)
                 .frame(width: LiiveMapMarkerLayout.pinSize, height: LiiveMapMarkerLayout.pinSize)
                 .overlay(
-                    Circle().stroke(
+                    Circle().strokeBorder(
                         LiiveMapMarkerLayout.outlineColor,
                         lineWidth: LiiveMapMarkerLayout.pinStrokeWidth
                     )
@@ -74,6 +74,7 @@ public struct LiiveMapMarker: View {
             Image(systemName: icon)
                 .font(.system(size: LiiveMapMarkerLayout.glyphSize, weight: .bold))
                 .foregroundColor(LiiveMapMarkerLayout.outlineColor)
+                .frame(width: LiiveMapMarkerLayout.pinSize, height: LiiveMapMarkerLayout.pinSize)
         }
         .frame(width: LiiveMapMarkerLayout.pinSize, height: LiiveMapMarkerLayout.pinSize)
     }
@@ -83,15 +84,17 @@ public struct LiiveMapMarker: View {
             .font(LiiveFont.caption1.weight(.semibold))
             .foregroundColor(LiiveColor.text)
             .lineLimit(1)
+            .frame(minHeight: LiiveLineHeight.body)
             .padding(.horizontal, LiiveMapMarkerLayout.labelHorizontalPadding)
             .padding(.vertical, LiiveMapMarkerLayout.labelVerticalPadding)
+            .padding(.bottom, LiiveMapMarkerLayout.labelIndicatorHeight)
             .background(LiiveColor.surface)
-            .clipShape(Capsule())
             .overlay(alignment: .bottom) {
-                Capsule()
+                Rectangle()
                     .fill(color)
                     .frame(height: LiiveMapMarkerLayout.labelIndicatorHeight)
             }
+            .clipShape(Capsule())
             .liiveShadow(.small)
     }
 }

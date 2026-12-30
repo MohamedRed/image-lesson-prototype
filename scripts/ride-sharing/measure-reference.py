@@ -42,6 +42,33 @@ def panel_top(image, dialog):
     raise ValueError("No distinct sheet or SOS panel found")
 
 
+def pin_center(image, kind):
+    """Measure the colored disk, excluding the label, route, pointer and SOS."""
+    width, height = image.size
+    pixels = image.load()
+    if kind == "destination":
+        area = (214, 116, 286, 171)
+    else:
+        area = (112, 297, 188, 353)
+    left, top, right, bottom = area
+    rows = []
+    for y in range(round(top * height / 874), round(bottom * height / 874)):
+        xs = []
+        for x in range(round(left * width / 402), round(right * width / 402)):
+            r, g, b = pixels[x, y][:3]
+            if kind == "destination":
+                match = r > 190 and g < 143 and b < 160
+            else:
+                match = r > 200 and 140 < g < 225 and b < 135
+            if match:
+                xs.append(x)
+        if xs and (xs[-1] - xs[0]) * 402 / width > 12:
+            rows.append(((xs[0] + xs[-1] + 1) * 201 / width, (y + 0.5) * 874 / height))
+    if len(rows) < height * 12 / 874:
+        raise ValueError(f"No {kind} pin found")
+    return tuple(round(sum(axis) / len(rows)) for axis in zip(*rows))
+
+
 def destination_accent(image):
     """Width of the coral rule under Union Square, excluding the pin and SOS."""
     width, height = image.size
@@ -61,10 +88,13 @@ def destination_accent(image):
 def measure(directory, platform):
     from PIL import Image
 
-    scale, unit = {"android": (2, "dp"), "ios": (3, "pt")}[platform]
+    scale, unit = {"android": (2, "dp"), "ios": (3, "pt"), "swiftui": (2, "pt")}[platform]
+    suffix = "-dark.png" if platform == "swiftui" else ".png"
+    issues = []
+    print(f"Comparing {platform} to the eight TIDE references")
     refs = Path(__file__).resolve().parents[2] / "Liive Ride Design System/references/claude-flow"
     for name, (left, top) in FRAMES.items():
-        with Image.open(refs / f"{name}.jpg") as source, Image.open(directory / f"{name}.png") as actual:
+        with Image.open(refs / f"{name}.jpg") as source, Image.open(directory / f"{name}{suffix}") as actual:
             if actual.size != (402 * scale, 874 * scale):
                 raise ValueError(f"{name}: expected 402 × 874 {unit} at {scale}x, got {actual.size}")
             reference = source.crop((left, top, left + 447, top + 972))
@@ -77,7 +107,15 @@ def measure(directory, platform):
                 expected = destination_accent(reference)
                 print(f"Destination accent {name} width={accent}{unit} reference={expected}{unit}")
                 if not expected / 2 < accent < expected * 1.5:
-                    raise ValueError(f"{name}: missing or oversized destination label")
+                    issues.append(f"{name}: missing or oversized destination label")
+                for kind in ("destination", "transfer"):
+                    center = pin_center(actual, kind)
+                    goal = pin_center(reference, kind)
+                    print(f"Pin {name} {kind} center={center} reference={goal} {unit}")
+                    if any(abs(a - b) > 4 for a, b in zip(center, goal)):
+                        issues.append(f"{name}: {kind} pin displaced by more than 4{unit}")
+    if issues:
+        raise ValueError("\n".join(issues))
 
 
 if __name__ == "__main__":

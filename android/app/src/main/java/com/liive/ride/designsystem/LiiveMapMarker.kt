@@ -131,7 +131,7 @@ private fun MarkerLabel(label: String, color: Color) {
     Text(
         text = label,
         color = c.text,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelMedium.sheetLineHeight(),
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -147,6 +147,7 @@ private fun MarkerLabel(label: String, color: Color) {
                     size = Size(size.width, height)
                 )
             }
+            .padding(bottom = LiiveMapMarkerLayout.LabelIndicatorHeight)
             .padding(
                 horizontal = LiiveMapMarkerLayout.LabelHorizontalPadding,
                 vertical = LiiveMapMarkerLayout.LabelVerticalPadding

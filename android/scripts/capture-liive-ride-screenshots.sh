@@ -208,7 +208,7 @@ if [[ "$REFERENCE_FLOW" == 1 ]]; then
   await_ride Matching
   sleep 0.6
   capture "03-matching"
-  await_ride Enroute 0.34
+  await_ride Enroute 0.32
   capture "04-enroute-compact"
   await_ride Enroute 0.75
   capture "05-enroute-expanded"

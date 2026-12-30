@@ -178,8 +178,9 @@ private fun OverlayAt(point: MapPoint, anchor: OverlayAnchor, content: @Composab
         val placeable = subcompose("content", content).first().measure(
             constraints.copy(minWidth = 0, minHeight = 0)
         )
-        val viewport = MapSvgViewport(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
-        val markerPoint = viewport.point(point)
+        val markerPoint = RideMapGeometry.markerPoint(
+            point, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()
+        )
         val x = (markerPoint.x - placeable.width / 2f).roundToInt()
         val yAnchor = when (anchor) {
             OverlayAnchor.Center -> placeable.height / 2f
@@ -188,7 +189,7 @@ private fun OverlayAt(point: MapPoint, anchor: OverlayAnchor, content: @Composab
         val y = (markerPoint.y - yAnchor).roundToInt()
 
         layout(constraints.maxWidth, constraints.maxHeight) {
-            placeable.placeRelative(x, y)
+            placeable.place(x, y)
         }
     }
 }

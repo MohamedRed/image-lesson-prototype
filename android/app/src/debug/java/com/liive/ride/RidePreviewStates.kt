@@ -15,7 +15,7 @@ internal object RidePreviewStates {
         driver = RideFixtures.driver
     )
     val matching = options.copy(phase = RidePhase.Matching)
-    val compact = options.copy(phase = RidePhase.Enroute, carProgress = 0.34f)
+    val compact = options.copy(phase = RidePhase.Enroute, carProgress = 0.32f)
     val expanded = compact.copy(carProgress = 0.75f)
     val payment = options.copy(phase = RidePhase.Complete, carProgress = 1f)
     val receipt = payment.copy(paid = true)
