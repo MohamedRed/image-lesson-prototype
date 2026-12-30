@@ -16,7 +16,7 @@ final class RideReferenceTests: XCTestCase {
 
     private func waitForDestination() {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "Rider app did not reach the foreground")
-        XCTAssertTrue(visible("Where to?").exists)
+        _ = visible("Where to?")
     }
 
     private var unionSquare: XCUIElement {
@@ -90,7 +90,7 @@ final class RideReferenceTests: XCTestCase {
         XCTAssertTrue(destination.frame.contains(target), "Union Square row missed its reference position")
         destination.tap()
         visible("Pool", prefix: true).tap()
-        XCTAssertTrue(visible(confirm).isHittable)
+        XCTAssertTrue(visible(confirm).isHittable, "Pool confirmation is not hittable")
     }
 
     func testOfflinePool() {
@@ -104,33 +104,34 @@ final class RideReferenceTests: XCTestCase {
         visible(confirm).tap()
         // Anchor to the matching delay. Accessibility queries can return well into the ride.
         let start = Date().addingTimeInterval(2.6)
-        XCTAssertTrue(visible("Finding your driver…").exists)
+        // visible already asserts existence. A second query can outlast matching.
+        _ = visible("Finding your driver…")
         capture("03-matching")
         let enroute = visible("On leg 2 of 2")
         // The two enroute references show different points on the same 11s ride.
         Thread.sleep(until: start.addingTimeInterval(0.32 * 11))
         capture("04-enroute-compact")
-        XCTAssertTrue(enroute.exists)
+        XCTAssertTrue(enroute.exists, "Ride ended before the compact capture")
         captureExpandedRide(start: start)
-        XCTAssertTrue(enroute.exists)
+        XCTAssertTrue(enroute.exists, "Ride ended before the expanded capture")
 
         let pay = visible("Pay $9.50")
-        XCTAssertTrue(visible("Apple Pay").exists)
+        _ = visible("Apple Pay")
         capture("06-payment")
         pay.tap()
-        XCTAssertTrue(visible("Thanks for riding").exists)
+        _ = visible("Thanks for riding")
         capture("07-receipt")
 
         visible("Done").tap()
         choosePool()
         visible(confirm).tap()
-        XCTAssertTrue(visible("On leg 2 of 2").exists)
+        _ = visible("On leg 2 of 2")
         visible("Emergency SOS").tap()
         let alert = visible("Emergency Alert")
         capture("08-sos-confirmation")
         // Touch the dimmed Cancel Ride location. Only the alert controls should respond.
         app.coordinate(withNormalizedOffset: CGVector(dx: 296.0 / 402, dy: 799.0 / 874)).tap()
-        XCTAssertTrue(alert.exists)
+        XCTAssertTrue(alert.exists, "A tap outside the SOS alert dismissed it")
         visible("Cancel").tap()
         XCTAssertFalse(alert.exists)
         XCTAssertFalse(app.staticTexts["Where to?"].exists)
