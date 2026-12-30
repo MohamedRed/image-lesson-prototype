@@ -87,12 +87,12 @@ public struct LiiveDriverCard<Trailing: View>: View {
                     Text(eta).font(LiiveFont.title2.monospacedDigit()).foregroundColor(LiiveColor.accent)
                         .fixedSize()
                     Text("away").font(LiiveFont.caption2).foregroundColor(LiiveColor.textSecondary)
+                        .frame(minHeight: LiiveLineHeight.body)
                 }
             }
             trailing
         }
-        .padding(.horizontal, LiiveDriverCardLayout.rowSpacing)
-        .padding(.vertical, LiiveDriverCardLayout.cardVerticalPadding)
+        .padding(LiiveDriverCardLayout.cardPadding)
         .background(LiiveColor.surface)
         .clipShape(RoundedRectangle(cornerRadius: LiiveRadius.lg, style: .continuous))
         .liiveShadow(.card)
@@ -108,5 +108,5 @@ private enum LiiveDriverCardLayout {
     static let ratingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2
     static let secondaryLineTopPadding = LiiveSpacing.xs2
     static let plateTracking = LiiveSpacing.xs2 / 4
-    static let cardVerticalPadding = LiiveSpacing.m + LiiveSpacing.xs2
+    static let cardPadding = LiiveSpacing.m + LiiveSpacing.xs2
 }

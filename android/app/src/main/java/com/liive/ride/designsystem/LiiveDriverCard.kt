@@ -36,10 +36,7 @@ fun LiiveDriverCard(
             .shadow(LiiveElevation.card, LiiveRadius.lg)
             .clip(LiiveRadius.lg)
             .background(c.surface)
-            .padding(
-                horizontal = LiiveDriverCardLayout.RowSpacing,
-                vertical = LiiveDriverCardLayout.CardVerticalPadding
-            ),
+            .padding(LiiveDriverCardLayout.CardPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.RowSpacing)
     ) {
@@ -78,8 +75,8 @@ fun LiiveDriverCard(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.TextSpacing)
             ) {
-                Text(eta, color = c.accent, style = MaterialTheme.typography.headlineMedium.tabularNumbers())
-                Text("away", color = c.textSecondary, style = MaterialTheme.typography.labelSmall)
+                Text(eta, color = c.accent, style = MaterialTheme.typography.headlineMedium.sheetLineHeight().tabularNumbers())
+                Text("away", color = c.textSecondary, style = MaterialTheme.typography.labelSmall.sheetLineHeight())
             }
         }
         trailing?.invoke()
@@ -131,5 +128,5 @@ private object LiiveDriverCardLayout {
     val RatingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2
     val SecondaryLineTopPadding = LiiveSpacing.xs2
     val PlateLetterSpacing = (LiiveSpacing.xs2.value / 4).sp
-    val CardVerticalPadding = LiiveSpacing.m + LiiveSpacing.xs2
+    val CardPadding = LiiveSpacing.m + LiiveSpacing.xs2
 }
