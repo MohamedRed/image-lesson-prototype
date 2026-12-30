@@ -89,7 +89,7 @@ public struct LiiveDriverCard<Trailing: View>: View {
                     Text(eta).font(LiiveFont.title2.monospacedDigit()).foregroundColor(LiiveColor.accent)
                         .fixedSize()
                     Text("away").font(LiiveFont.caption2).foregroundColor(LiiveColor.textSecondary)
-                        .frame(minHeight: LiiveLineHeight.body)
+                        .frame(minHeight: LiiveLineHeight.body, alignment: .top)
                 }
                 .padding(.leading, LiiveDriverCardLayout.etaGap)
             }

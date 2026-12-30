@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -76,7 +77,13 @@ fun LiiveDriverCard(
                 verticalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.TextSpacing)
             ) {
                 Text(eta, color = c.accent, style = MaterialTheme.typography.headlineMedium.sheetLineHeight().tabularNumbers())
-                Text("away", color = c.textSecondary, style = MaterialTheme.typography.labelSmall.sheetLineHeight())
+                Text(
+                    "away",
+                    color = c.textSecondary,
+                    style = MaterialTheme.typography.labelSmall.sheetLineHeight().copy(
+                        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None)
+                    )
+                )
             }
         }
         if (trailing != null) {
@@ -123,7 +130,7 @@ private fun DriverHeading(name: String, rating: Double?) {
 
 private object LiiveDriverCardLayout {
     val AvatarGap = LiiveSpacing.l
-    val EtaGap = LiiveSpacing.xs + LiiveSpacing.xs2
+    val EtaGap = LiiveSpacing.s
     val ActionGap = LiiveSpacing.m
     val TitleRatingSpacing = LiiveSpacing.xs + LiiveSpacing.xs2
     val TextSpacing = LiiveSpacing.xs2
