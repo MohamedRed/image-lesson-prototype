@@ -49,3 +49,15 @@ jobs:
           name: liive-ride-ios-snapshots
           path: ${{ runner.temp }}/liive-ride-ios-snapshots
           if-no-files-found: error
+
+      - name: Capture the offline Pool flow in iPhone Simulator
+        if: github.event_name == 'workflow_dispatch'
+        run: bash Packages/RideSharingFeature/ci/capture-reference-flow.sh
+
+      - name: Upload iPhone Simulator captures
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: liive-ride-iphone-screenshots
+          path: ${{ runner.temp }}/ride-simulator/*.png
+          if-no-files-found: warn

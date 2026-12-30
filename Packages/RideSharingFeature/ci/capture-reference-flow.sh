@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/../../.."
+grep -Fq 'LiiveRideFeature.mockAppView()' image-lesson-prototype/image_lesson_prototypeApp.swift
+grep -Fq 'RideSharingView(service: MockRideSharingService()' Packages/RideSharingFeature/Sources/RideSharingFeature/RideSharingFeature.swift
+out="$RUNNER_TEMP/ride-simulator"
+result="$RUNNER_TEMP/ride.xcresult"
+mkdir -p "$out"
+
+device=$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+devices = json.load(sys.stdin)["devices"]
+for runtime in reversed(sorted(devices)):
+    for device in devices[runtime]:
+        if device["name"] in ("iPhone 16 Pro", "iPhone 17", "iPhone 17 Pro"):
+            print(device["udid"])
+            sys.exit(0)
+sys.exit("No available 402 × 874 iPhone simulator")
+')
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b
+xcodebuild -quiet test -project Packages/RideSharingFeature/ci/RideReference.xcodeproj \
+    -scheme RideReference -destination "platform=iOS Simulator,id=$device" \
+    -parallel-testing-enabled NO -resultBundlePath "$result"
+
+xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/ride-attachments"
+python3 - "$RUNNER_TEMP/ride-attachments" "$out" <<'PY'
+from pathlib import Path
+import json, re, shutil, sys
+
+source, output = map(Path, sys.argv[1:])
+for test in json.loads((source / "manifest.json").read_text()):
+    for item in test["attachments"]:
+        match = re.search(r"(0[1-8]-[a-z-]+)\.png", item["suggestedHumanReadableName"])
+        if match:
+            name = match[1] + ".png"
+            shutil.copyfile(source / item["exportedFileName"], output / name)
+            print("captured", name)
+PY
+python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.2.0
+PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$out" ios
