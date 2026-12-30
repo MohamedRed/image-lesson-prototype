@@ -9,6 +9,7 @@ on:
       - ".github/workflows/ios-ci.yml"
       - "Packages/RideSharingFeature/**"
       - "Liive Ride Design System/**"
+      - "scripts/ride-sharing/*.py"
   pull_request:
     paths:
       - ".github/workflows/ios-ci.yml"

@@ -3,6 +3,8 @@ from itertools import groupby
 from pathlib import Path
 import sys
 
+from marker_outline import car_bounds
+
 
 # Reference frames exclude the outer device bezel. The original JPGs have
 # different canvas offsets but the same 402 × 874 design viewport.
@@ -167,8 +169,8 @@ controls = {
         ("matching-title", (45, 616, 357, 668), white),
         ("matching-description", (40, 665, 362, 713), secondary_text),
     ],
-    "04": enroute + [("car", (110, 373, 191, 423), white)],
-    "05": enroute + [("car", (160, 205, 260, 274), white)],
+    "04": enroute + [("car", (109, 350, 194, 434), white)],
+    "05": enroute + [("car", (160, 204, 260, 303), white)],
     "06": [
         ("arrived", (0, 352, 60, 413), mint),
         ("fare-label", (19, 424, 160, 462), secondary_text),
@@ -211,8 +213,9 @@ def bounds(image, region, match):
 
 def report_controls(name, reference, actual, issues, platform=None):
     for label, region, match in controls[name[:2]]:
-        expected = bounds(reference, region, match)
-        observed = bounds(actual, region, match)
+        locate = car_bounds if label == "car" else bounds
+        expected = locate(reference, region, match)
+        observed = locate(actual, region, match)
         print(f"Bounds {name} {label} actual={observed} reference={expected}")
         # Interactive captures can land between ticks of the moving car.
         moving = label == "car" and platform == "ios"
