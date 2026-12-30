@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.liive.ride.designsystem.*
@@ -40,12 +41,7 @@ internal fun RideAppContent(
 ) {
     LiiveTheme(darkTheme = darkTheme) {
         val topInset = maxOf(RideChromeLayout.topInset, WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding())
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(LiiveTheme.colors.bg)
-                .testTag(RideTestTags.Root)
-        ) {
+        RideLayers(state.sosPresented, onEvent) {
             RideMapCanvas(
                 phase = state.phase,
                 isMultiLeg = state.config.tier.multiLeg,
@@ -103,13 +99,22 @@ internal fun RideAppContent(
                     RidePhase.Complete -> RideCompleteSheet(state, onEvent)
                 }
             }
+        }
+    }
+}
 
-            if (state.sosPresented) {
-                RideSOSConfirmation(
-                    onEmergency = { onEvent(RideEvent.PresentSOS(false)) },
-                    onCancel = { onEvent(RideEvent.PresentSOS(false)) }
-                )
-            }
+@Composable
+private fun RideLayers(
+    sosPresented: Boolean,
+    onEvent: (RideEvent) -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(Modifier.fillMaxSize().background(LiiveTheme.colors.bg).testTag(RideTestTags.Root)) {
+        val background = if (sosPresented) Modifier.clearAndSetSemantics { } else Modifier
+        Box(background.fillMaxSize(), content = content)
+        if (sosPresented) {
+            val close = { onEvent(RideEvent.PresentSOS(false)) }
+            RideSOSConfirmation(onEmergency = close, onCancel = close)
         }
     }
 }

@@ -112,6 +112,12 @@ class RideComposeSnapshotsTest {
 
             tap(359, 143)
             check(model.state.value.sosPresented)
+            // These locations belong to Message and Cancel Ride behind the alert.
+            val beforeOutsideTaps = model.state.value
+            tap(105, 799)
+            tap(296, 799)
+            assertEquals(beforeOutsideTaps, model.state.value)
+            phase(RidePhase.Enroute)
             tap(201, 526)
             check(!model.state.value.sosPresented)
             phase(RidePhase.Enroute)

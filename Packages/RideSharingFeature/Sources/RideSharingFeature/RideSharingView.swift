@@ -78,12 +78,16 @@ public struct RideSharingView: View {
             }
 
             bottomSheet
-
+        }
+        .allowsHitTesting(!viewModel.state.isSOSPresented)
+        .accessibilityHidden(viewModel.state.isSOSPresented)
+        .overlay {
             if viewModel.state.isSOSPresented {
                 RideSOSConfirmationView(
                     onEmergency: { viewModel.handle(.presentSOS(false)) },
                     onCancel: { viewModel.handle(.presentSOS(false)) }
                 )
+                .accessibilityAddTraits(.isModal)
                 .transition(.opacity)
             }
         }

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -18,8 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.dialog
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.liive.ride.*
@@ -205,6 +209,9 @@ fun RideSOSConfirmation(onEmergency: () -> Unit, onCancel: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(c.scrimStrong)
+            .semantics { dialog() }
+            // Consume outside taps without dismissing or activating controls under the scrim.
+            .pointerInput(Unit) { detectTapGestures(onTap = { }) }
             .testTag(RideTestTags.SosConfirmation),
         contentAlignment = Alignment.Center
     ) {

@@ -61,8 +61,12 @@ final class RideReferenceTests: XCTestCase {
         visible("Emergency SOS").tap()
         let alert = visible("Emergency Alert")
         capture("08-sos-confirmation")
+        // Touch the dimmed Cancel Ride location. Only the alert controls should respond.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 296.0 / 402, dy: 799.0 / 874)).tap()
+        XCTAssertTrue(alert.exists)
         visible("Cancel").tap()
         XCTAssertFalse(alert.exists)
+        XCTAssertFalse(app.staticTexts["Where to?"].exists)
     }
 }
 #endif
