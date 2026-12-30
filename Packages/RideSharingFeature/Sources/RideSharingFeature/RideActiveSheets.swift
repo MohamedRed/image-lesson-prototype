@@ -118,7 +118,9 @@ struct RideEnrouteSheetView: View {
         VStack(alignment: .leading, spacing: RideSheetLayout.rowGap) {
             HStack(spacing: RideSheetLayout.controlGap) {
                 Image(systemName: "map.fill")
-                    .font(.system(size: RideSheetLayout.multiLegIconSize, weight: .semibold))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: RideSheetLayout.multiLegIconSize, height: RideSheetLayout.multiLegIconSize)
                     .foregroundColor(LiiveColor.accent)
                 Text("Multi-leg journey")
                     .font(LiiveFont.subhead.weight(.semibold))
@@ -174,7 +176,7 @@ struct RideCompleteSheetView: View {
                     .foregroundColor(LiiveColor.text)
                     .padding(.top, RideSheetLayout.sectionGap)
                 Text("\(fare.total.ridePrice) paid to \(driver.firstName) · receipt sent")
-                    .font(LiiveFont.subhead.monospacedDigit())
+                    .font(LiiveFont.subhead)
                     .tracking(LiiveFont.Tracking.inherited)
                     .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
@@ -200,7 +202,7 @@ struct RideCompleteSheetView: View {
                         .liiveStyle(.title3)
                         .foregroundColor(LiiveColor.text)
                     Text("\(config.destinationName) · \(trip.completedDuration) · \(trip.completedDistance)")
-                        .font(LiiveFont.footnote.monospacedDigit())
+                        .font(LiiveFont.footnote)
                         .tracking(LiiveFont.Tracking.inherited)
                         .frame(minHeight: LiiveLineHeight.body)
                         .foregroundColor(LiiveColor.textSecondary)

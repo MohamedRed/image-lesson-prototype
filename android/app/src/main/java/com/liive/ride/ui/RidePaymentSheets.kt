@@ -39,7 +39,6 @@ import com.liive.ride.designsystem.LiiveSheetMeta
 import com.liive.ride.designsystem.LiiveTheme
 import com.liive.ride.designsystem.RideIcons
 import com.liive.ride.designsystem.sheetLabel
-import com.liive.ride.designsystem.tabularNumbers
 
 @Composable
 internal fun PaidReceiptSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
@@ -60,7 +59,7 @@ internal fun PaidReceiptSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) 
             Text(
                 "${fare.total.ridePrice()} paid to ${state.driver.firstName()} · receipt sent",
                 color = c.textSecondary,
-                style = MaterialTheme.typography.titleMedium.sheetLabel().tabularNumbers(),
+                style = MaterialTheme.typography.titleMedium.sheetLabel(),
                 modifier = Modifier.padding(top = RideSheetLayout.inlineGap)
             )
         }
@@ -88,7 +87,7 @@ internal fun PaymentSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
             LiiveIconCircle(RideIcons.Flag, IconCircleColor.Success, RideSheetLayout.paymentStatusIconSize, filled = true)
             Column(Modifier.weight(1f)) {
                 Text("You've arrived", color = c.text, style = MaterialTheme.typography.headlineSmall)
-                Text("${state.config.destinationName} · ${completedTripLine(state)}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLabel().tabularNumbers())
+                Text("${state.config.destinationName} · ${completedTripLine(state)}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLabel())
             }
         }
         Column(

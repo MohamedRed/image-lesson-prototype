@@ -195,9 +195,11 @@ def report_controls(name, reference, actual, issues, platform=None):
         observed = bounds(actual, region, match)
         print(f"Bounds {name} {label} actual={observed} reference={expected}")
         # Text bounds apply to the fixed viewport. Device navigation can shift the sheet.
-        if platform != "android" and label in ("pool-subtitle", "alert-title"):
+        if platform != "android" and label in ("pool-subtitle", "alert-title", "journey-title", "receipt-detail"):
             if not observed or any(abs(a - b) > 4 for a, b in zip(observed, expected)):
                 issues.append(f"{name}: {label} missing or displaced by more than 4 units")
+            elif label == "receipt-detail" and abs((observed[2] - observed[0]) - (expected[2] - expected[0])) > 4:
+                issues.append(f"{name}: receipt caption width differs by more than 4 units")
         # A wrap beneath the driver's name shifts the rating left by about 55 points.
         if label == "stars" and (not observed or abs(observed[0] - expected[0]) > 8):
             issues.append(f"{name}: rating missing or no longer beside driver name")
