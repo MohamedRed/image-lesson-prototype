@@ -51,8 +51,24 @@ def local_offset(reference, native, x, y):
     return dx, dy, gain
 
 
+def fare_gap(name, image):
+    """Count clear columns between the currency symbol and digits on the two aqua actions."""
+    x, y = {"02": (254, 799), "06": (205, 767)}[name[:2]]
+    # The green channel cleanly separates dark glyphs from the aqua fill.
+    def ink(column):
+        return any(image.getpixel((column, row))[1] < 125 for row in range(y - 10, y + 11))
+
+    left = next((i for i in range(x - 1, x - 15, -1) if ink(i)), None)
+    right = next((i for i in range(x, x + 15) if ink(i)), None)
+    if left is None or right is None:
+        return None
+    return right - left - 1
+
+
 def screen_differences(name, reference, native):
     ref, actual = normalized(reference), normalized(native)
+    if name[:2] in ("02", "06"):
+        print(f"Fare gap {name} actual={fare_gap(name, actual)} reference={fare_gap(name, ref)}")
     delta = ImageChops.difference(ref, actual)
     channels = delta.split()
     worst = ImageChops.lighter(channels[0], ImageChops.lighter(channels[1], channels[2]))

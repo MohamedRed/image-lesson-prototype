@@ -51,10 +51,10 @@ enum RideMapGeometry {
     static let currentDotSize = 22.0
     static let currentDotStrokeWidth = 3.0
     static let radarPulseSize = 126.0
-    static let radarPulseScaleStart = 0.11
     static let radarPulseOpacityStart = 0.50
     static let radarPulseDuration = 1.8
     static let radarDotSize = 14.0
+    static let radarPulseScaleStart = radarDotSize / radarPulseSize
     static let radarDotStrokeWidth = 3.0
 
     static let majorStreets = [

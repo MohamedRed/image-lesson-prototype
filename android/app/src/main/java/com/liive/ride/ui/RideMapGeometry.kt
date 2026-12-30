@@ -56,10 +56,10 @@ internal object RideMapGeometry {
     const val CurrentDotRadius = 11
     const val CurrentDotStrokeWidth = 3
     const val RadarPulseSize = 126
-    const val RadarPulseScaleStart = 0.11f
     const val RadarPulseOpacityStart = 0.50f
     const val RadarPulseDurationMs = 1_800
     const val RadarDotRadius = 7
+    const val RadarPulseScaleStart = 2f * RadarDotRadius / RadarPulseSize
     const val RadarDotStrokeWidth = 3
     const val PulseScaleEnd = 1f
     const val DotShadowBlur = 10

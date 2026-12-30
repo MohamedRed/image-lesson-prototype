@@ -39,6 +39,7 @@ import org.robolectric.annotation.LooperMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 class RideComposeSnapshotsTest {
+    @OptIn(InternalComposeUiApi::class)
     @Test(timeout = 120_000)
     fun renderPoolPreviews() {
         val output = File(requireNotNull(System.getProperty("ride.snapshot.dir")))
@@ -58,6 +59,15 @@ class RideComposeSnapshotsTest {
         withSurface { activity ->
             for ((name, state) in screens) {
                 val view = activity.render(state) {}
+                val fareLabel = when (state) {
+                    RidePreviewStates.options -> "Confirm Pickup · \$9.50"
+                    RidePreviewStates.payment -> "Pay \$9.50"
+                    else -> null
+                }
+                if (fareLabel != null) {
+                    val root = (view.getChildAt(0) as RootForTest).semanticsOwner.rootSemanticsNode
+                    checkNotNull(root.findText(fareLabel)) { "Missing fare action on $name" }
+                }
                 val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))
                 File(output, "$name.png").outputStream().use {

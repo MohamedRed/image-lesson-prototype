@@ -25,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +96,8 @@ fun LiiveButton(
         LiiveButtonVariant.Plain, LiiveButtonVariant.DestructivePlain -> FontWeight.Normal
         else -> FontWeight.SemiBold
     }
+    val amountStart = if (tabularNumbers) title.lastIndexOf('$') + 1 else 0
+    val hasAmount = amountStart in 1 until title.length
     val labelStyle = (if (size == LiiveButtonSize.Sm) {
         MaterialTheme.typography.titleMedium
     } else {
@@ -101,7 +106,7 @@ fun LiiveButton(
         fontWeight = labelWeight,
         letterSpacing = MaterialTheme.typography.headlineSmall.letterSpacing
     ).let { style ->
-        if (tabularNumbers) style.tabularNumbers() else style
+        if (tabularNumbers && !hasAmount) style.tabularNumbers() else style
     }
     val shape: RoundedCornerShape = if (capsule) LiiveRadius.full else LiiveRadius.md
     val targetOpacity = when {
@@ -175,14 +180,28 @@ fun LiiveButton(
                         modifier = Modifier.size(LiiveButtonLayout.IconSize)
                     )
                 }
-                Text(
-                    text = title,
-                    color = fg,
-                    style = labelStyle,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (hasAmount) {
+                    // Separate the two visual runs while preserving one accessible button title.
+                    Row(
+                        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
+                        horizontalArrangement = Arrangement.spacedBy(LiiveButtonLayout.ContentGap)
+                    ) {
+                        Text(
+                            title.substring(0, amountStart), Modifier.weight(1f, fill = false),
+                            color = fg, style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                        Text(title.substring(amountStart), color = fg, style = labelStyle, maxLines = 1)
+                    }
+                } else {
+                    Text(
+                        text = title,
+                        color = fg,
+                        style = labelStyle,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (iconRight != null) {
                     Icon(
                         painterResource(iconRight),

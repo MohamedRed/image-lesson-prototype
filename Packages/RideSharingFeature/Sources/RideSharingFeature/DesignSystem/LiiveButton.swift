@@ -102,6 +102,23 @@ public struct LiiveButton: View {
         return LiiveButtonLayout.enabledOpacity
     }
 
+    @ViewBuilder
+    private var label: some View {
+        // The TIDE fare buttons use a separate, proportional amount after the currency symbol.
+        if tabularNumbers, let symbol = title.lastIndex(of: "$"), symbol != title.indices.last {
+            HStack(spacing: LiiveButtonLayout.contentGap) {
+                Text(String(title[...symbol]))
+                Text(String(title[title.index(after: symbol)...]))
+                    .layoutPriority(1)
+            }
+            .font(titleFont.weight(titleWeight))
+            .lineLimit(1)
+        } else {
+            Text(title)
+                .font((tabularNumbers ? titleFont.monospacedDigit() : titleFont).weight(titleWeight))
+        }
+    }
+
     public var body: some View {
         Button(action: { if isInteractive { action() } }) {
             HStack(spacing: LiiveButtonLayout.contentGap) {
@@ -115,9 +132,7 @@ public struct LiiveButton: View {
                         .font(.system(size: LiiveButtonLayout.iconSize, weight: .semibold))
                 } else {
                     if let icon { icon }
-                    Text(title)
-                        .font((tabularNumbers ? titleFont.monospacedDigit() : titleFont).weight(titleWeight))
-                        .tracking(LiiveFont.Tracking.title3)
+                    label.tracking(LiiveFont.Tracking.title3)
                     if let iconRight { iconRight }
                 }
             }

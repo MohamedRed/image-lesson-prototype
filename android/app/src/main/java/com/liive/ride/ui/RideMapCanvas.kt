@@ -2,6 +2,7 @@ package com.liive.ride.ui
 
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -234,11 +235,18 @@ private fun RadarMarker() {
     val scale by transition.animateFloat(
         RideMapGeometry.RadarPulseScaleStart,
         RideMapGeometry.PulseScaleEnd,
-        infiniteRepeatable(tween(RideMapGeometry.RadarPulseDurationMs), RepeatMode.Restart),
+        infiniteRepeatable(
+            tween(RideMapGeometry.RadarPulseDurationMs, easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)),
+            RepeatMode.Restart
+        ),
         label = "scale"
     )
     Box(Modifier.size(RideMapGeometry.RadarPulseSize.dp)) {
         Canvas(Modifier.fillMaxSize()) {
+            val radius = RideMapGeometry.RadarDotRadius.dp.toPx()
+            val border = RideMapGeometry.RadarDotStrokeWidth.dp.toPx()
+            drawPinShadowCircle(c.accent, radius = radius, center = center)
+            drawCircle(Color.White, radius = radius - border / 2f, center = center, style = Stroke(border))
             drawCircle(
                 c.accent,
                 radius = size.minDimension / 2f * scale,
@@ -248,13 +256,6 @@ private fun RadarMarker() {
                     startScale = RideMapGeometry.RadarPulseScaleStart,
                     startOpacity = RideMapGeometry.RadarPulseOpacityStart
                 )
-            )
-            drawPinShadowCircle(c.accent, radius = RideMapGeometry.RadarDotRadius.dp.toPx(), center = center)
-            drawCircle(
-                Color.White,
-                radius = RideMapGeometry.RadarDotRadius.dp.toPx(),
-                center = center,
-                style = Stroke(width = RideMapGeometry.RadarDotStrokeWidth.dp.toPx())
             )
         }
     }

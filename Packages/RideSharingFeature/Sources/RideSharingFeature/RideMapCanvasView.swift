@@ -204,14 +204,14 @@ private struct RadarSweep: View {
         ZStack {
             Circle()
                 .fill(LiiveColor.accent)
+                .frame(width: RideMapGeometry.radarDotSize, height: RideMapGeometry.radarDotSize)
+                .overlay(Circle().strokeBorder(.white, lineWidth: RideMapGeometry.radarDotStrokeWidth))
+                .liiveShadow(.pin)
+            Circle()
+                .fill(LiiveColor.accent)
                 .frame(width: RideMapGeometry.radarPulseSize, height: RideMapGeometry.radarPulseSize)
                 .scaleEffect(pulse ? 1 : RideMapGeometry.radarPulseScaleStart)
                 .opacity(pulse ? 0 : RideMapGeometry.radarPulseOpacityStart)
-            Circle()
-                .fill(LiiveColor.accent)
-                .frame(width: RideMapGeometry.radarDotSize, height: RideMapGeometry.radarDotSize)
-                .overlay(Circle().stroke(.white, lineWidth: RideMapGeometry.radarDotStrokeWidth))
-                .liiveShadow(.pin)
         }
         .onAppear {
             withAnimation(.easeOut(duration: RideMapGeometry.radarPulseDuration).repeatForever(autoreverses: false)) {
