@@ -17,14 +17,13 @@ public struct RideSharingView: View {
     public var body: some View {
         GeometryReader { proxy in
             let extraTop = max(0, proxy.safeAreaInsets.top - RideChromeLayout.topInset)
-            rideContent(extraTop: extraTop)
-                .padding(.top, extraTop)
-                .padding(.bottom, max(0, proxy.safeAreaInsets.bottom - LiiveSpacing.safeBottom))
+            let extraBottom = max(0, proxy.safeAreaInsets.bottom - LiiveSpacing.safeBottom)
+            rideContent(extraTop: extraTop, extraBottom: extraBottom)
                 .ignoresSafeArea(.container, edges: .vertical)
         }
     }
 
-    private func rideContent(extraTop: CGFloat) -> some View {
+    private func rideContent(extraTop: CGFloat, extraBottom: CGFloat) -> some View {
         ZStack(alignment: .bottom) {
             RideMapCanvasView(
                 phase: viewModel.state.phase,
@@ -80,6 +79,8 @@ public struct RideSharingView: View {
 
             bottomSheet
         }
+        .padding(.top, extraTop)
+        .padding(.bottom, extraBottom)
         .allowsHitTesting(!viewModel.state.isSOSPresented)
         .accessibilityHidden(viewModel.state.isSOSPresented)
         .overlay {
