@@ -11,7 +11,10 @@ enum RideChromeLayout {
     static let buttonSize = LiiveControl.md
     static let buttonIconSize = LiiveSpacing.xl - LiiveSpacing.xs2 / 2
     static let buttonIconWeight = Font.Weight.semibold
-    static let sosTopInset = topInset + buttonSize + LiiveSpacing.m + LiiveSpacing.xs2
+    static func sosTopInset(extraTop: CGFloat) -> CGFloat {
+        let gap = max(LiiveSpacing.s, LiiveSpacing.m + LiiveSpacing.xs2 - extraTop)
+        return topInset + buttonSize + gap
+    }
     static let sosTrailingPadding = LiiveSpacing.screenGutter
     static let sosSize = LiiveControl.xl - LiiveSpacing.xs2
     static let noticeTopInset = topInset + buttonSize + LiiveSpacing.l

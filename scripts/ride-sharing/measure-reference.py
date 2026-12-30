@@ -126,7 +126,12 @@ sos = ("SOS", (320, 100, 399, 185), coral)
 enroute = [
     sos,
     ("avatar", (10, 487, 98, 592), aqua),
+    ("driver-first-name", (91, 502, 153, 533), white),
+    ("driver-last-name", (91, 533, 153, 558), white),
     ("stars", (100, 492, 242, 590), amber),
+    ("driver-rating", (223, 514, 255, 549), white),
+    ("call-driver", (330, 520, 375, 571), aqua),
+    ("away", (268, 546, 324, 575), secondary_text),
     ("ETA", (235, 493, 323, 577), aqua),
     ("journey-title", (48, 610, 280, 646), white),
     ("transfer-status", (48, 716, 380, 756), secondary_text),

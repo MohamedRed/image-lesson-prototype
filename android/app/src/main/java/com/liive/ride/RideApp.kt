@@ -85,7 +85,7 @@ internal fun RideAppContent(
                     onActivate = { onEvent(RideEvent.PresentSOS(true)) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = topInset + RideChromeLayout.sosOffset, end = RideChromeLayout.sosEndPadding)
+                        .padding(top = RideChromeLayout.sosTopInset(topInset), end = RideChromeLayout.sosEndPadding)
                         .testTag(RideTestTags.SosButton)
                 )
             }

@@ -37,11 +37,10 @@ fun LiiveDriverCard(
             .clip(LiiveRadius.lg)
             .background(c.surface)
             .padding(LiiveDriverCardLayout.CardPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.RowSpacing)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         LiiveAvatar(name = name, size = LiiveDriverCardLayout.AvatarSize, ring = speaking, image = avatarPainter)
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(start = LiiveDriverCardLayout.AvatarGap)) {
             DriverHeading(name, rating)
             if (vehicle != null || plate != null) {
                 Row(Modifier.fillMaxWidth().padding(top = LiiveDriverCardLayout.SecondaryLineTopPadding)) {
@@ -72,6 +71,7 @@ fun LiiveDriverCard(
         }
         if (eta != null) {
             Column(
+                modifier = Modifier.padding(start = LiiveDriverCardLayout.EtaGap),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.TextSpacing)
             ) {
@@ -79,7 +79,10 @@ fun LiiveDriverCard(
                 Text("away", color = c.textSecondary, style = MaterialTheme.typography.labelSmall.sheetLineHeight())
             }
         }
-        trailing?.invoke()
+        if (trailing != null) {
+            Spacer(Modifier.width(LiiveDriverCardLayout.ActionGap))
+            trailing()
+        }
     }
 }
 
@@ -90,9 +93,7 @@ private fun DriverHeading(name: String, rating: Double?) {
         Text(
             name,
             color = c.text,
-            style = MaterialTheme.typography.titleMedium,
-            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -121,8 +122,10 @@ private fun DriverHeading(name: String, rating: Double?) {
 }
 
 private object LiiveDriverCardLayout {
-    val RowSpacing = LiiveSpacing.s + LiiveSpacing.xs2
-    val TitleRatingSpacing = LiiveSpacing.s
+    val AvatarGap = LiiveSpacing.l
+    val EtaGap = LiiveSpacing.xs + LiiveSpacing.xs2
+    val ActionGap = LiiveSpacing.m
+    val TitleRatingSpacing = LiiveSpacing.xs + LiiveSpacing.xs2
     val TextSpacing = LiiveSpacing.xs2
     val AvatarSize = LiiveControl.lg + LiiveSpacing.xs2
     val RatingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2

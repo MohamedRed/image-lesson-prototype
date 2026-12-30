@@ -23,7 +23,7 @@ public struct LiiveDriverCard<Trailing: View>: View {
 
     private var driverName: some View {
         Text(name)
-            .font(LiiveFont.headline)
+            .liiveStyle(.headline)
             .foregroundColor(LiiveColor.text)
             .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
@@ -35,8 +35,9 @@ public struct LiiveDriverCard<Trailing: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: LiiveDriverCardLayout.rowSpacing) {
+        HStack(spacing: 0) {
             LiiveAvatar(name: name, image: avatarImage, size: LiiveDriverCardLayout.avatarSize, ring: speaking)
+                .padding(.trailing, LiiveDriverCardLayout.avatarGap)
             VStack(alignment: .leading, spacing: LiiveDriverCardLayout.textSpacing) {
                 if let rating {
                     ViewThatFits(in: .horizontal) {
@@ -90,8 +91,9 @@ public struct LiiveDriverCard<Trailing: View>: View {
                     Text("away").font(LiiveFont.caption2).foregroundColor(LiiveColor.textSecondary)
                         .frame(minHeight: LiiveLineHeight.body)
                 }
+                .padding(.leading, LiiveDriverCardLayout.etaGap)
             }
-            trailing
+            trailing.padding(.leading, LiiveDriverCardLayout.actionGap)
         }
         .padding(LiiveDriverCardLayout.cardPadding)
         .background(LiiveColor.surface)
@@ -101,8 +103,10 @@ public struct LiiveDriverCard<Trailing: View>: View {
 }
 
 private enum LiiveDriverCardLayout {
-    static let rowSpacing = LiiveSpacing.s + LiiveSpacing.xs2
-    static let nameWidth = LiiveControl.lg + LiiveSpacing.xs2
+    static let avatarGap = LiiveSpacing.l
+    static let etaGap = LiiveSpacing.xs + LiiveSpacing.xs2
+    static let actionGap = LiiveSpacing.m
+    static let nameWidth = LiiveControl.lg
     static let titleRatingSpacing = LiiveSpacing.xs + LiiveSpacing.xs2
     static let textSpacing = LiiveSpacing.xs2
     static let avatarSize = LiiveControl.lg + LiiveSpacing.xs2

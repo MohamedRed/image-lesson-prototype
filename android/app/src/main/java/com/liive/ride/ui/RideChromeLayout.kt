@@ -1,5 +1,6 @@
 package com.liive.ride.ui
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.liive.ride.designsystem.LiiveControl
 import com.liive.ride.designsystem.LiiveSpacing
@@ -14,7 +15,11 @@ internal object RideChromeLayout {
     val buttonSpacing = LiiveSpacing.s
     val buttonSize = LiiveControl.md
     val buttonIconSize = LiiveSpacing.xl - LiiveSpacing.xs2 / 2
-    val sosOffset = buttonSize + LiiveSpacing.m + LiiveSpacing.xs2
+    fun sosTopInset(chromeTop: Dp): Dp {
+        val extraTop = chromeTop - topInset
+        val gap = maxOf(LiiveSpacing.s, LiiveSpacing.m + LiiveSpacing.xs2 - extraTop)
+        return chromeTop + buttonSize + gap
+    }
     val sosEndPadding = LiiveSpacing.screenGutter
     val sosSize = LiiveControl.xl - LiiveSpacing.xs2
     val noticeOffset = buttonSize + LiiveSpacing.l
