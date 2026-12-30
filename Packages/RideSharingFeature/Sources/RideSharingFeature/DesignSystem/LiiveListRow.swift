@@ -42,11 +42,13 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
                         .tracking(LiiveFont.Tracking.title3)
                         .foregroundColor(LiiveColor.text)
                         .lineLimit(1)
+                        .frame(minHeight: LiiveLineHeight.body)
                     if let subtitle {
                         Text(subtitle)
                             .font(LiiveFont.footnote)
                             .foregroundColor(LiiveColor.textSecondary)
                             .lineLimit(2)
+                            .frame(minHeight: LiiveLineHeight.body)
                     }
                 }
                 Spacer(minLength: LiiveListRowLayout.spacerMinLength)

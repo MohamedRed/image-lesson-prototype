@@ -38,6 +38,7 @@ import com.liive.ride.designsystem.LiiveRadius
 import com.liive.ride.designsystem.LiiveSheetMeta
 import com.liive.ride.designsystem.LiiveTheme
 import com.liive.ride.designsystem.RideIcons
+import com.liive.ride.designsystem.sheetLineHeight
 import com.liive.ride.designsystem.tabularNumbers
 
 @Composable
@@ -59,7 +60,7 @@ internal fun PaidReceiptSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) 
             Text(
                 "${fare.total.ridePrice()} paid to ${state.driver.firstName()} · receipt sent",
                 color = c.textSecondary,
-                style = MaterialTheme.typography.titleMedium.tabularNumbers(),
+                style = MaterialTheme.typography.titleMedium.sheetLineHeight().tabularNumbers(),
                 modifier = Modifier.padding(top = RideSheetLayout.inlineGap)
             )
         }
@@ -87,7 +88,7 @@ internal fun PaymentSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
             LiiveIconCircle(RideIcons.Flag, IconCircleColor.Success, RideSheetLayout.paymentStatusIconSize, filled = true)
             Column(Modifier.weight(1f)) {
                 Text("You've arrived", color = c.text, style = MaterialTheme.typography.headlineSmall)
-                Text("${state.config.destinationName} · ${completedTripLine(state)}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall.tabularNumbers())
+                Text("${state.config.destinationName} · ${completedTripLine(state)}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLineHeight().tabularNumbers())
             }
         }
         Column(
@@ -105,6 +106,7 @@ internal fun PaymentSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
             LiiveFareRow("Ride fare", fare.rideFare.ridePrice())
             LiiveFareRow("Tax & fees", fare.taxAndFees.ridePrice())
             fare.costShareCredit?.let { LiiveFareRow("Cost-share credit", it.rideCreditPrice(), muted = true) }
+            Spacer(Modifier.height(RideSheetLayout.fareSeparatorTopPadding))
             Box(Modifier.fillMaxWidth().height(RideSheetLayout.hairlineHeight).background(c.separator))
             LiiveFareRow("Total", fare.total.ridePrice(), total = true)
         }
@@ -126,7 +128,7 @@ internal fun PaymentSheet(state: RideUiState, onEvent: (RideEvent) -> Unit) {
         Text(
             "Secured by Stripe",
             color = c.textTertiary,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.sheetLineHeight(),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = RideSheetLayout.securityCopyTopPadding)
         )

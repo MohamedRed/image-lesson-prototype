@@ -16,6 +16,7 @@ struct RideSOSConfirmationView: View {
                     .font(LiiveFont.sheetMeta)
                     .foregroundColor(LiiveColor.textSecondary)
                     .multilineTextAlignment(.center)
+                    .lineSpacing(LiiveSpacing.xs)
                     .padding(.top, RideSheetLayout.sosMessageTopPadding)
                     .padding(.bottom, RideSheetLayout.sosMessageBottomPadding)
                 VStack(spacing: RideSheetLayout.sosButtonGap) {

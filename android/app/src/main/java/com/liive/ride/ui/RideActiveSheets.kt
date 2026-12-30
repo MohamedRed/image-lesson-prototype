@@ -173,7 +173,7 @@ private fun MultiLegPanel(transferStatus: String) {
             Text(
                 "Multi-leg journey",
                 color = c.text,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.sheetLineHeight(),
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -188,7 +188,7 @@ private fun MultiLegPanel(transferStatus: String) {
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RideSheetLayout.inlineGap)) {
             Icon(painterResource(RideIcons.Walk), null, tint = c.warning, modifier = Modifier.size(RideSheetLayout.transferIconSize))
-            Text(transferStatus, color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(transferStatus, color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLineHeight())
         }
     }
 }

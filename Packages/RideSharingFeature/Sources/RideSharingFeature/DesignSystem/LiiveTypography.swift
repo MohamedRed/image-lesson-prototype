@@ -4,6 +4,10 @@
 
 import SwiftUI
 
+public enum LiiveLineHeight {
+    public static let body: CGFloat = 22
+}
+
 public enum LiiveFont {
     /// Family name as registered by the bundled Schibsted Grotesk TTFs.
     public static let family = "Schibsted Grotesk"

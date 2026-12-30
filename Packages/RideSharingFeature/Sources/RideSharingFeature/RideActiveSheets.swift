@@ -33,7 +33,8 @@ struct RideMatchingSheetView: View {
                     .font(LiiveFont.sheetMeta)
                     .foregroundColor(LiiveColor.textSecondary)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: RideSheetLayout.matchingDescriptionMaxWidth)
+                    .lineSpacing(LiiveSpacing.xs)
+                    .frame(maxWidth: RideSheetLayout.matchingDescriptionMaxWidth, minHeight: LiiveLineHeight.body * 2)
                     .padding(.top, RideSheetLayout.inlineGap)
 
                 HStack(spacing: RideSheetLayout.controlGap) {
@@ -119,6 +120,7 @@ struct RideEnrouteSheetView: View {
                     .foregroundColor(LiiveColor.accent)
                 Text("Multi-leg journey")
                     .font(LiiveFont.subhead.weight(.semibold))
+                    .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.text)
             }
             LiiveProgressDots(legs: 2, current: 2)
@@ -132,6 +134,7 @@ struct RideEnrouteSheetView: View {
                     .foregroundColor(LiiveColor.warning)
                 Text(transferStatus)
                     .font(LiiveFont.footnote)
+                    .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
             }
         }
@@ -168,6 +171,7 @@ struct RideCompleteSheetView: View {
                     .padding(.top, RideSheetLayout.sectionGap)
                 Text("\(fare.total.ridePrice) paid to \(driver.firstName) · receipt sent")
                     .font(LiiveFont.subhead.monospacedDigit())
+                    .frame(minHeight: LiiveLineHeight.body)
                     .foregroundColor(LiiveColor.textSecondary)
                     .padding(.top, RideSheetLayout.inlineGap)
             }
@@ -192,6 +196,7 @@ struct RideCompleteSheetView: View {
                         .foregroundColor(LiiveColor.text)
                     Text("\(config.destinationName) · \(trip.completedDuration) · \(trip.completedDistance)")
                         .font(LiiveFont.footnote.monospacedDigit())
+                        .frame(minHeight: LiiveLineHeight.body)
                         .foregroundColor(LiiveColor.textSecondary)
                 }
                 Spacer()
@@ -207,6 +212,7 @@ struct RideCompleteSheetView: View {
                 Rectangle()
                     .fill(LiiveColor.separator)
                     .frame(height: RideSheetLayout.hairlineHeight)
+                    .padding(.top, LiiveSpacing.xs)
                 LiiveFareRow(label: "Total", amount: fare.total.ridePrice, total: true)
             }
             .padding(.horizontal, RideSheetLayout.fareCardHorizontalPadding)
@@ -231,6 +237,7 @@ struct RideCompleteSheetView: View {
             }
             Text("Secured by Stripe")
                 .font(LiiveFont.caption1)
+                .frame(minHeight: LiiveLineHeight.body)
                 .foregroundColor(LiiveColor.textTertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.top, RideSheetLayout.securityCopyTopPadding)
@@ -242,6 +249,7 @@ struct RideCompleteSheetView: View {
         VStack(spacing: RideSheetLayout.controlGap) {
             Text("Rate your driver")
                 .font(LiiveFont.sheetMeta)
+                .frame(minHeight: LiiveLineHeight.body)
                 .foregroundColor(LiiveColor.textSecondary)
             HStack(spacing: RideSheetLayout.inlineGap) {
                 ForEach(1...5, id: \.self) { value in

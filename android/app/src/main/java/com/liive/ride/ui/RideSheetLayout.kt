@@ -36,7 +36,7 @@ internal object RideSheetLayout {
     const val matchingDotDelayMs = 160
     val matchingDescriptionMaxWidth = LiiveControl.xl * MaxWidthColumnCount
     val matchingContentTopPadding = LiiveSpacing.s
-    val matchingContentBottomPadding = LiiveSpacing.xxl - LiiveSpacing.xs2
+    val matchingContentBottomPadding = LiiveSpacing.xxl + LiiveSpacing.xs2
 
     val multiLegPanelPadding = sectionGap
     val multiLegPanelTopPadding = LiiveSpacing.m
@@ -46,6 +46,7 @@ internal object RideSheetLayout {
 
     val receiptContentVerticalPadding = rowGap
     val receiptButtonTopPadding = LiiveSpacing.xl
+    val fareSeparatorTopPadding = LiiveSpacing.xs
     val fareCardHorizontalPadding = sectionGap
     val fareCardTopPadding = LiiveSpacing.s
     val fareCardBottomPadding = sectionGap

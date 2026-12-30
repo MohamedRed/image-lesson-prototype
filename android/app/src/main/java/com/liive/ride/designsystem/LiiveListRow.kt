@@ -75,7 +75,7 @@ fun LiiveListRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (subtitle != null) {
-                    Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                    Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodySmall.sheetLineHeight(), maxLines = 2)
                 }
             }
             if (value != null) {

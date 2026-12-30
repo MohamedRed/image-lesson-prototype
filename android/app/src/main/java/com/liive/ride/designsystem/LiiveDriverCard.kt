@@ -36,7 +36,10 @@ fun LiiveDriverCard(
             .shadow(LiiveElevation.card, LiiveRadius.lg)
             .clip(LiiveRadius.lg)
             .background(c.surface)
-            .padding(LiiveDriverCardLayout.CardPadding),
+            .padding(
+                horizontal = LiiveDriverCardLayout.RowSpacing,
+                vertical = LiiveDriverCardLayout.CardVerticalPadding
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LiiveDriverCardLayout.RowSpacing)
     ) {
@@ -91,6 +94,7 @@ private fun DriverHeading(name: String, rating: Double?) {
             name,
             color = c.text,
             style = MaterialTheme.typography.titleMedium,
+            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -127,5 +131,5 @@ private object LiiveDriverCardLayout {
     val RatingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2
     val SecondaryLineTopPadding = LiiveSpacing.xs2
     val PlateLetterSpacing = (LiiveSpacing.xs2.value / 4).sp
-    val CardPadding = RowSpacing
+    val CardVerticalPadding = LiiveSpacing.m + LiiveSpacing.xs2
 }

@@ -36,6 +36,7 @@ public struct LiiveProgressDots: View {
                 .clipShape(Circle())
             Text("Leg \(index)")
                 .font(LiiveFont.caption2)
+                .frame(minHeight: LiiveLineHeight.body)
                 .foregroundColor(LiiveColor.textSecondary)
         }
         .fixedSize()

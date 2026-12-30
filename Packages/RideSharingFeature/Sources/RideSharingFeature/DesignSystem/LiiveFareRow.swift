@@ -25,6 +25,7 @@ public struct LiiveFareRow: View {
                 .fontWeight(total ? .bold : .medium)
                 .foregroundColor(LiiveColor.text)
         }
+        .frame(minHeight: LiiveLineHeight.body)
         .padding(.top, total ? LiiveFareRowLayout.totalTopPadding : LiiveFareRowLayout.rowVerticalPadding)
         .padding(.bottom, total ? LiiveFareRowLayout.totalBottomPadding : LiiveFareRowLayout.rowVerticalPadding)
     }

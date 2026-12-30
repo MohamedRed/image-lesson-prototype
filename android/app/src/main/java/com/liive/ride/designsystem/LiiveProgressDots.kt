@@ -66,7 +66,7 @@ private fun ProgressLeg(index: Int, current: Int) {
                 fontWeight = FontWeight.Bold
             )
         }
-        Text("Leg $index", color = c.textSecondary, style = MaterialTheme.typography.labelSmall)
+        Text("Leg $index", color = c.textSecondary, style = MaterialTheme.typography.labelSmall.sheetLineHeight())
     }
 }
 

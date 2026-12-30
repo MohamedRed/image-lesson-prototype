@@ -33,7 +33,7 @@ enum RideSheetLayout {
     static let matchingDotDelay: Double = 0.16
     static let matchingDescriptionMaxWidth = LiiveControl.xl * maxWidthColumnCount
     static let matchingContentTopPadding = LiiveSpacing.s
-    static let matchingContentBottomPadding = LiiveSpacing.xxl - LiiveSpacing.xs2
+    static let matchingContentBottomPadding = LiiveSpacing.xxl + LiiveSpacing.xs2
 
     static let multiLegPanelPadding = sectionGap
     static let multiLegPanelTopPadding = LiiveSpacing.m

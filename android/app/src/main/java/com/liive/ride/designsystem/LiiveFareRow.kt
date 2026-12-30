@@ -30,7 +30,7 @@ fun LiiveFareRow(label: String, amount: String, muted: Boolean = false, total: B
                 muted -> c.textTertiary
                 else -> c.textSecondary
             },
-            style = if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+            style = if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium.sheetLineHeight(),
             fontWeight = if (total) FontWeight.SemiBold else FontWeight.Normal,
             modifier = Modifier.alignByBaseline()
         )
@@ -38,7 +38,7 @@ fun LiiveFareRow(label: String, amount: String, muted: Boolean = false, total: B
         Text(
             amount,
             color = c.text,
-            style = (if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).tabularNumbers(),
+            style = (if (total) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium.sheetLineHeight()).tabularNumbers(),
             fontWeight = if (total) FontWeight.Bold else FontWeight.Medium,
             modifier = Modifier.alignByBaseline()
         )

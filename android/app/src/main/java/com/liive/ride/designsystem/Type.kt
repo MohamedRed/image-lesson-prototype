@@ -52,5 +52,7 @@ val LiiveType = Typography(
     labelSmall     = sg(11, 13, FontWeight.Normal, 0.06),  // Caption 2
 )
 
-val LiiveSheetMeta = LiiveType.titleMedium.copy(fontSize = 14.sp)
+fun TextStyle.sheetLineHeight(): TextStyle = copy(lineHeight = LiiveType.bodyLarge.lineHeight)
+
+val LiiveSheetMeta = LiiveType.titleMedium.sheetLineHeight().copy(fontSize = 14.sp)
 val LiiveSheetMetaSemibold = LiiveSheetMeta.copy(fontWeight = FontWeight.SemiBold)

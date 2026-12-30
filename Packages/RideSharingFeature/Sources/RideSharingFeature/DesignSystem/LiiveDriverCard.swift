@@ -90,7 +90,8 @@ public struct LiiveDriverCard<Trailing: View>: View {
             }
             trailing
         }
-        .padding(LiiveDriverCardLayout.cardPadding)
+        .padding(.horizontal, LiiveDriverCardLayout.rowSpacing)
+        .padding(.vertical, LiiveDriverCardLayout.cardVerticalPadding)
         .background(LiiveColor.surface)
         .clipShape(RoundedRectangle(cornerRadius: LiiveRadius.lg, style: .continuous))
         .liiveShadow(.card)
@@ -106,5 +107,5 @@ private enum LiiveDriverCardLayout {
     static let ratingStarSize = LiiveSpacing.m + LiiveSpacing.xs2 / 2
     static let secondaryLineTopPadding = LiiveSpacing.xs2
     static let plateTracking = LiiveSpacing.xs2 / 4
-    static let cardPadding = rowSpacing
+    static let cardVerticalPadding = LiiveSpacing.m + LiiveSpacing.xs2
 }
