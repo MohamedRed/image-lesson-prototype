@@ -122,9 +122,17 @@ def danger_text(r, g, b):
     return r > 125 and r - g > 55 and r - b > 48
 
 
-sos = ("SOS", (320, 100, 399, 185), coral)
+# A white seam across a pin's neck moves the first white row above its tip.
+destination_tip = ("destination-tip", (249, 158, 251, 172), white)
+transfer_tip = ("transfer-tip", (149, 341, 151, 355), white)
+active_map = [
+    destination_tip, transfer_tip,
+    ("SOS", (320, 100, 399, 185), coral),
+    ("sos-title", (335, 121, 383, 146), white),
+    ("sos-help", (335, 146, 383, 166), white),
+]
 enroute = [
-    sos,
+    *active_map,
     ("avatar", (10, 487, 98, 592), aqua),
     ("driver-first-name", (91, 502, 153, 533), white),
     ("driver-last-name", (91, 533, 153, 558), white),
@@ -144,6 +152,7 @@ controls = {
         ("address", (75, 728, 284, 755), secondary_text),
     ],
     "02": [
+        destination_tip,
         ("options-title", (50, 222, 300, 263), white),
         ("pool", (5, 283, 397, 371), aqua),
         ("pool-detail", (75, 333, 300, 363), secondary_text),
@@ -153,12 +162,13 @@ controls = {
         ("confirm", (0, 758, 402, 846), aqua),
     ],
     "03": [
-        sos,
+        *active_map,
+        ("pickup-dot", (180, 499, 212, 525), white),
         ("matching-title", (45, 616, 357, 668), white),
         ("matching-description", (40, 665, 362, 713), secondary_text),
     ],
-    "04": enroute + [("car", (110, 379, 191, 417), white)],
-    "05": enroute + [("car", (160, 205, 260, 268), white)],
+    "04": enroute + [("car", (110, 373, 191, 423), white)],
+    "05": enroute + [("car", (160, 205, 260, 274), white)],
     "06": [
         ("arrived", (0, 352, 60, 413), mint),
         ("fare-label", (19, 424, 160, 462), secondary_text),

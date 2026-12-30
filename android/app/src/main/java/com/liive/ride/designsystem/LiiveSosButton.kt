@@ -33,6 +33,8 @@ fun LiiveSosButton(
     onActivate: () -> Unit
 ) {
     val c = LiiveTheme.colors
+    val titleSize = (size.value * LiiveSosButtonLayout.SosTextScale).sp
+    val helpSize = (size.value * LiiveSosButtonLayout.HelpTextScale).sp
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
@@ -86,7 +88,8 @@ fun LiiveSosButton(
                     "SOS",
                     color = LiiveSosButtonLayout.ForegroundColor,
                     fontWeight = FontWeight.Bold,
-                    fontSize = (size.value * LiiveSosButtonLayout.SosTextScale).sp,
+                    fontSize = titleSize,
+                    lineHeight = titleSize,
                     fontFamily = SchibstedGrotesk
                 )
                 if (showLabel) {
@@ -94,7 +97,8 @@ fun LiiveSosButton(
                         "HELP",
                         color = LiiveSosButtonLayout.ForegroundColor.copy(alpha = LiiveSosButtonLayout.HelpTextOpacity),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = (size.value * LiiveSosButtonLayout.HelpTextScale).sp,
+                        fontSize = helpSize,
+                        lineHeight = helpSize,
                         fontFamily = SchibstedGrotesk,
                         letterSpacing = LiiveSosButtonLayout.HelpLetterSpacing
                     )

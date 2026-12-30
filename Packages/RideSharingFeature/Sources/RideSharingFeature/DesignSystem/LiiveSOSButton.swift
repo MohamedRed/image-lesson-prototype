@@ -21,6 +21,8 @@ public struct LiiveSOSButton: View {
     }
 
     public var body: some View {
+        let titleSize = size * LiiveSOSButtonLayout.sosTextScale
+        let helpSize = size * LiiveSOSButtonLayout.helpTextScale
         Button(action: onActivate) {
             ZStack {
                 Circle()
@@ -30,12 +32,16 @@ public struct LiiveSOSButton: View {
                 Circle().fill(LiiveColor.danger).liiveShadow(.sos)
                 VStack(spacing: LiiveSOSButtonLayout.labelGap) {
                     Text("SOS")
-                        .font(.custom(LiiveFont.family, size: size * LiiveSOSButtonLayout.sosTextScale).bold())
+                        .font(.custom(LiiveFont.family, size: titleSize).bold())
+                        .fixedSize()
+                        .frame(height: titleSize)
                     if showLabel {
                         Text("HELP")
-                            .font(.custom(LiiveFont.family, size: size * LiiveSOSButtonLayout.helpTextScale).weight(.semibold))
+                            .font(.custom(LiiveFont.family, size: helpSize).weight(.semibold))
                             .foregroundColor(.white.opacity(LiiveSOSButtonLayout.helpTextOpacity))
                             .tracking(LiiveSOSButtonLayout.helpLetterSpacing)
+                            .fixedSize()
+                            .frame(height: helpSize)
                     }
                 }
                 .foregroundColor(LiiveSOSButtonLayout.foregroundColor)

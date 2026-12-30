@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.zIndex
 
 @Composable
 fun LiiveMapMarker(kind: MapMarkerKind, label: String? = null) {
@@ -59,15 +60,9 @@ fun LiiveMapMarker(kind: MapMarkerKind, label: String? = null) {
             )
         } else {
             Box(
-                Modifier.size(LiiveMapMarkerLayout.PinSize),
+                Modifier.size(LiiveMapMarkerLayout.PinSize).zIndex(1f),
                 contentAlignment = Alignment.Center
             ) {
-                PointerTail(
-                    color = color,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .offset(y = LiiveMapMarkerLayout.PinTailOffset)
-                )
                 Box(
                     Modifier
                         .size(LiiveMapMarkerLayout.PinSize)
@@ -88,6 +83,12 @@ fun LiiveMapMarker(kind: MapMarkerKind, label: String? = null) {
                         modifier = Modifier.size(LiiveMapMarkerLayout.GlyphSize)
                     )
                 }
+                PointerTail(
+                    color = color,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = LiiveMapMarkerLayout.PinTailOffset)
+                )
             }
         }
         if (!label.isNullOrEmpty()) {
@@ -108,17 +109,15 @@ private fun PointerTail(color: Color, modifier: Modifier = Modifier) {
 
         rotate(degrees = LiiveMapMarkerLayout.PointerRotationDegrees, pivot = center) {
             drawRect(color, topLeft = Offset(left, top), size = Size(edge, edge))
-            drawLine(
+            drawRect(
                 LiiveMapMarkerLayout.OutlineColor,
-                Offset(right, top),
-                Offset(right, bottom),
-                strokeWidth = strokeWidth
+                topLeft = Offset(right - strokeWidth, top),
+                size = Size(strokeWidth, edge)
             )
-            drawLine(
+            drawRect(
                 LiiveMapMarkerLayout.OutlineColor,
-                Offset(left, bottom),
-                Offset(right, bottom),
-                strokeWidth = strokeWidth
+                topLeft = Offset(left, bottom - strokeWidth),
+                size = Size(edge, strokeWidth)
             )
         }
     }
@@ -166,7 +165,7 @@ private object LiiveMapMarkerLayout {
     val GlyphSize = DotSize
     val TailCanvasSize = DotSize
     val TailEdgeSize = LiiveSpacing.m
-    val PinTailOffset = LiiveSpacing.s - LiiveSpacing.xs2 / 4
+    val PinTailOffset = LiiveSpacing.s
     val PinStrokeWidth = LiiveSpacing.xs2 + LiiveSpacing.xs2 / 4
     val LabelHorizontalPadding = LiiveSpacing.s
     val LabelVerticalPadding = LiiveSpacing.xs2

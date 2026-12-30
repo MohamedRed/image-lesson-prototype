@@ -32,7 +32,7 @@ final class RideReferenceTests: XCTestCase {
 
     // The white pin moves left to right along the second leg. Its outline is
     // brighter than the teal route and streets inside this part of the map.
-    private func carCenterX(_ screenshot: XCUIScreenshot) -> CGFloat? {
+    private func carRim(_ screenshot: XCUIScreenshot) -> CGPoint? {
         guard let screen = screenshot.image.cgImage else { return nil }
         let scale = CGAffineTransform(scaleX: CGFloat(screen.width) / 402, y: CGFloat(screen.height) / 874)
         // Include the widest part of the rim at the waypoint, above the moving white caption.
@@ -47,37 +47,49 @@ final class RideReferenceTests: XCTestCase {
         let rgb = data.assumingMemoryBound(to: UInt8.self)
         var left = sample.width
         var right = 0
+        var firstRow = sample.height
+        var lastRow = 0
         for i in stride(from: 0, to: context.bytesPerRow * sample.height, by: 4) {
             guard min(rgb[i], rgb[i + 1], rgb[i + 2]) > 160 else { continue }
             let x = (i % context.bytesPerRow) / 4
+            let row = i / context.bytesPerRow
+            firstRow = min(firstRow, row)
+            lastRow = max(lastRow, row + 1)
             left = min(left, x)
             right = max(right, x + 1)
         }
         let width = CGFloat(right - left) / scale.a
         guard (34...42).contains(width) else { return nil }
-        return (area.minX + CGFloat(left + right) / 2) / scale.a
+        // Both nearby frames extend past the bottom of the crop. Use the visible
+        // height to recover the top of the rim regardless of bitmap row order.
+        return CGPoint(
+            x: (area.minX + CGFloat(left + right) / 2) / scale.a,
+            y: (area.maxY - CGFloat(lastRow - firstRow)) / scale.d
+        )
     }
 
     private func captureExpandedRide(start: Date) {
         // Use the nearer of the two original frames bracketing the fixture's 75% waypoint.
-        let waypoint: CGFloat = 205
-        var preceding: (frame: XCUIScreenshot, x: CGFloat)?
+        let waypoint = CGPoint(x: 205, y: 226)
+        var preceding: (frame: XCUIScreenshot, distance: CGFloat)?
         Thread.sleep(until: start.addingTimeInterval(0.66 * 11))
         let deadline = start.addingTimeInterval(11)
         repeat {
+            let nextSample = Date().addingTimeInterval(0.02)
             let frame = XCUIScreen.main.screenshot()
-            if let x = carCenterX(frame) {
-                if x >= waypoint {
-                    if let preceding, waypoint - preceding.x < x - waypoint {
+            if let rim = carRim(frame) {
+                let distance = max(abs(rim.x - waypoint.x), abs(rim.y - waypoint.y))
+                if rim.x >= waypoint.x {
+                    if let preceding, preceding.distance < distance {
                         capture("05-enroute-expanded", screenshot: preceding.frame)
                     } else {
                         capture("05-enroute-expanded", screenshot: frame)
                     }
                     return
                 }
-                preceding = (frame, x)
+                preceding = (frame, distance)
             }
-            Thread.sleep(forTimeInterval: 0.02)
+            Thread.sleep(until: nextSample)
         } while Date() < deadline
         XCTFail("The moving car did not reach the expanded ride waypoint")
     }

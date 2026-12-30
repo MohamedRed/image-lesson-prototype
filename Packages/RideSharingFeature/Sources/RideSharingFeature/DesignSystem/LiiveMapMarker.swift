@@ -34,7 +34,7 @@ public struct LiiveMapMarker: View {
             if kind == .origin {
                 originDot
             } else {
-                pinMarker
+                pinMarker.zIndex(1)
             }
             if let label, !label.isEmpty {
                 labelTag(label)
@@ -48,7 +48,7 @@ public struct LiiveMapMarker: View {
             .fill(color)
             .frame(width: LiiveMapMarkerLayout.dotSize, height: LiiveMapMarkerLayout.dotSize)
             .overlay(
-                Circle().stroke(
+                Circle().strokeBorder(
                     LiiveMapMarkerLayout.outlineColor,
                     lineWidth: LiiveMapMarkerLayout.dotStrokeWidth
                 )
@@ -58,9 +58,6 @@ public struct LiiveMapMarker: View {
 
     private var pinMarker: some View {
         ZStack(alignment: .bottom) {
-            PointerTail(color: color)
-                .frame(width: LiiveMapMarkerLayout.pinTailSize, height: LiiveMapMarkerLayout.pinTailSize)
-                .offset(y: LiiveMapMarkerLayout.pinTailOffset)
             Circle()
                 .fill(color)
                 .frame(width: LiiveMapMarkerLayout.pinSize, height: LiiveMapMarkerLayout.pinSize)
@@ -71,6 +68,9 @@ public struct LiiveMapMarker: View {
                     )
                 )
                 .liiveShadow(.pin)
+            PointerTail(color: color)
+                .frame(width: LiiveMapMarkerLayout.pinTailSize, height: LiiveMapMarkerLayout.pinTailSize)
+                .offset(y: LiiveMapMarkerLayout.pinTailOffset)
             Image(systemName: icon)
                 .font(.system(size: LiiveMapMarkerLayout.glyphSize, weight: .bold))
                 .foregroundColor(LiiveMapMarkerLayout.outlineColor)
