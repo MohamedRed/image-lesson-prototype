@@ -30,13 +30,28 @@ final class RideReferenceTests: XCTestCase {
         add(attachment)
     }
 
-    // The white pin moves left to right along the second leg. Its outline is
-    // brighter than the teal route and streets inside this part of the map.
-    private func carRim(_ screenshot: XCUIScreenshot) -> CGPoint? {
+    private enum PinPosition {
+        case compact, expanded
+
+        var sample: CGRect {
+            switch self {
+            case .compact: return CGRect(x: 137, y: 396, width: 26, height: 35)
+            case .expanded: return CGRect(x: 164, y: 205, width: 86, height: 45)
+            }
+        }
+
+        func matches(_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Bool {
+            switch self {
+            case .compact: return r < 140 && g > 155 && b > 140 && Int(g) - Int(r) > 70
+            case .expanded: return min(r, g, b) > 160
+            }
+        }
+    }
+
+    private func pinDistance(_ screenshot: XCUIScreenshot, at position: PinPosition) -> (passed: Bool, error: CGFloat)? {
         guard let screen = screenshot.image.cgImage else { return nil }
         let scale = CGAffineTransform(scaleX: CGFloat(screen.width) / 402, y: CGFloat(screen.height) / 874)
-        // Include the widest part of the rim at the waypoint, above the moving white caption.
-        let area = CGRect(x: 164, y: 205, width: 86, height: 45).applying(scale).integral
+        let area = position.sample.applying(scale).integral
         guard let sample = screen.cropping(to: area),
               let context = CGContext(
                 data: nil, width: sample.width, height: sample.height, bitsPerComponent: 8,
@@ -50,7 +65,7 @@ final class RideReferenceTests: XCTestCase {
         var firstRow = sample.height
         var lastRow = 0
         for i in stride(from: 0, to: context.bytesPerRow * sample.height, by: 4) {
-            guard min(rgb[i], rgb[i + 1], rgb[i + 2]) > 160 else { continue }
+            guard position.matches(rgb[i], rgb[i + 1], rgb[i + 2]) else { continue }
             let x = (i % context.bytesPerRow) / 4
             let row = i / context.bytesPerRow
             firstRow = min(firstRow, row)
@@ -59,39 +74,41 @@ final class RideReferenceTests: XCTestCase {
             right = max(right, x + 1)
         }
         let width = CGFloat(right - left) / scale.a
-        guard (34...42).contains(width) else { return nil }
-        // Both nearby frames extend past the bottom of the crop. Use the visible
-        // height to recover the top of the rim regardless of bitmap row order.
-        return CGPoint(
-            x: (area.minX + CGFloat(left + right) / 2) / scale.a,
-            y: (area.maxY - CGFloat(lastRow - firstRow)) / scale.d
-        )
+        let visibleHeight = CGFloat(lastRow - firstRow) / scale.d
+        switch position {
+        case .compact:
+            // The transfer label covers the top of the car. Follow the aqua tip
+            // as it moves up, just inside the reference's white border at y=420.
+            guard width >= 16 else { return nil }
+            let bottom = position.sample.minY + visibleHeight
+            return (bottom <= 416, abs(bottom - 416))
+        case .expanded:
+            // This crop includes the white rim and ends above the moving caption.
+            guard (34...42).contains(width) else { return nil }
+            let centerX = (area.minX + CGFloat(left + right) / 2) / scale.a
+            let top = position.sample.maxY - visibleHeight
+            return (centerX >= 205, max(abs(centerX - 205), abs(top - 226)))
+        }
     }
 
-    private func captureExpandedRide(start: Date) {
-        // Use the nearer of the two original frames bracketing the fixture's 75% waypoint.
-        let waypoint = CGPoint(x: 205, y: 226)
+    private func nearestFrame(_ position: PinPosition, start: Date) -> XCUIScreenshot? {
         var preceding: (frame: XCUIScreenshot, distance: CGFloat)?
-        Thread.sleep(until: start.addingTimeInterval(0.66 * 11))
-        let deadline = start.addingTimeInterval(11)
+        Thread.sleep(until: start.addingTimeInterval((position == .compact ? 0.28 : 0.66) * 11))
+        let deadline = start.addingTimeInterval(position == .compact ? 6 : 11)
         repeat {
             let nextSample = Date().addingTimeInterval(0.02)
             let frame = XCUIScreen.main.screenshot()
-            if let rim = carRim(frame) {
-                let distance = max(abs(rim.x - waypoint.x), abs(rim.y - waypoint.y))
-                if rim.x >= waypoint.x {
-                    if let preceding, preceding.distance < distance {
-                        capture("05-enroute-expanded", screenshot: preceding.frame)
-                    } else {
-                        capture("05-enroute-expanded", screenshot: frame)
-                    }
-                    return
+            if let sample = pinDistance(frame, at: position) {
+                if sample.passed {
+                    if let preceding, preceding.distance < sample.error { return preceding.frame }
+                    return frame
                 }
-                preceding = (frame, distance)
+                preceding = (frame, sample.error)
             }
             Thread.sleep(until: nextSample)
         } while Date() < deadline
-        XCTFail("The moving car did not reach the expanded ride waypoint")
+        XCTFail("The moving car did not reach the \(position) ride waypoint")
+        return nil
     }
 
     private func choosePool() {
@@ -121,13 +138,11 @@ final class RideReferenceTests: XCTestCase {
         _ = visible("Finding your driver…")
         capture("03-matching")
         _ = visible("On leg 2 of 2")
-        // The two enroute references show different points on the same 11s ride.
-        Thread.sleep(until: start.addingTimeInterval(0.32 * 11))
-        // Keep PNG encoding and accessibility round trips out of the moving-pin interval.
-        // The screenshot checks verify the driver card and trip controls in both frames.
-        let compact = XCUIScreen.main.screenshot()
-        captureExpandedRide(start: start)
+        // Defer both PNG encodes until the two original frames are in hand.
+        guard let compact = nearestFrame(.compact, start: start),
+              let expanded = nearestFrame(.expanded, start: start) else { return }
         capture("04-enroute-compact", screenshot: compact)
+        capture("05-enroute-expanded", screenshot: expanded)
 
         let pay = visible("Pay $9.50")
         _ = visible("Apple Pay")
