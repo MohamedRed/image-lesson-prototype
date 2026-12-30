@@ -190,7 +190,7 @@ struct RideCompleteSheetView: View {
         LiiveBottomSheet {
             HStack(spacing: RideSheetLayout.rowGap) {
                 LiiveIconCircle(systemName: "flag", color: .success, size: RideSheetLayout.paymentStatusIconSize, filled: true)
-                VStack(alignment: .leading, spacing: RideSheetLayout.compactGap) {
+                VStack(alignment: .leading, spacing: RideSheetLayout.stackedSpacing) {
                     Text("You've arrived")
                         .liiveStyle(.title3)
                         .foregroundColor(LiiveColor.text)
@@ -255,9 +255,13 @@ struct RideCompleteSheetView: View {
                 ForEach(1...5, id: \.self) { value in
                     Button(action: { viewModel.handle(.rate(value)) }) {
                         Image(systemName: "star.fill")
-                            .font(.system(size: RideSheetLayout.ratingStarSize))
+                            .resizable()
+                            .scaledToFit()
                             .foregroundColor(value <= viewModel.state.rating ? LiiveColor.star : LiiveColor.fill)
                             .padding(RideSheetLayout.ratingStarPadding)
+                            .frame(width: RideSheetLayout.ratingStarSize, height: RideSheetLayout.ratingStarSize)
+                            .padding(RideSheetLayout.ratingStarPadding)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
