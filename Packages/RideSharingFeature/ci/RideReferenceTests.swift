@@ -1,6 +1,8 @@
 import XCTest
 
 #if targetEnvironment(simulator)
+import UIKit
+
 final class RideReferenceTests: XCTestCase {
     private let app = XCUIApplication()
     private let confirm = "Confirm Pickup · $9.50"
@@ -21,12 +23,45 @@ final class RideReferenceTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label == %@", "Union Square")).firstMatch
     }
 
-    private func capture(_ name: String) {
-        let screenshot = XCUIScreen.main.screenshot()
+    private func capture(_ name: String, screenshot: XCUIScreenshot = XCUIScreen.main.screenshot()) {
         let attachment = XCTAttachment(data: screenshot.pngRepresentation, uniformTypeIdentifier: "public.png")
         attachment.name = name + ".png"
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    // In reference 05 the white rim of the moving pin reaches y=226 at x=205.
+    // The teal route never crosses the white threshold in this part of the map.
+    private func carReachedWaypoint(_ screenshot: XCUIScreenshot) -> Bool {
+        guard let screen = screenshot.image.cgImage else { return false }
+        let scale = CGAffineTransform(scaleX: CGFloat(screen.width) / 402, y: CGFloat(screen.height) / 874)
+        let area = CGRect(x: 190, y: 210, width: 30, height: 20).applying(scale).integral
+        guard let sample = screen.cropping(to: area),
+              let context = CGContext(
+                data: nil, width: sample.width, height: sample.height, bitsPerComponent: 8,
+                bytesPerRow: sample.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+              ), let data = context.data else { return false }
+        context.draw(sample, in: CGRect(origin: .zero, size: area.size))
+        let rgb = data.assumingMemoryBound(to: UInt8.self)
+        return stride(from: 0, to: context.bytesPerRow * sample.height, by: 4).contains { i in
+            min(rgb[i], rgb[i + 1], rgb[i + 2]) > 160
+        }
+    }
+
+    private func captureExpandedRide(start: Date) {
+        // Wait for the visible waypoint instead of assuming dispatch and animations start on the tap.
+        Thread.sleep(until: start.addingTimeInterval(0.70 * 11))
+        let deadline = start.addingTimeInterval(11)
+        repeat {
+            let frame = XCUIScreen.main.screenshot()
+            if carReachedWaypoint(frame) {
+                capture("05-enroute-expanded", screenshot: frame)
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.04)
+        } while Date() < deadline
+        XCTFail("The moving car did not reach the expanded ride waypoint")
     }
 
     private func choosePool() {
@@ -56,11 +91,11 @@ final class RideReferenceTests: XCTestCase {
         capture("03-matching")
         let enroute = visible("On leg 2 of 2")
         // The two enroute references show different points on the same 11s ride.
-        for (progress, name) in [(0.32, "04-enroute-compact"), (0.75, "05-enroute-expanded")] {
-            Thread.sleep(until: start.addingTimeInterval(progress * 11))
-            capture(name)
-            XCTAssertTrue(enroute.exists)
-        }
+        Thread.sleep(until: start.addingTimeInterval(0.32 * 11))
+        capture("04-enroute-compact")
+        XCTAssertTrue(enroute.exists)
+        captureExpandedRide(start: start)
+        XCTAssertTrue(enroute.exists)
 
         let pay = visible("Pay $9.50")
         XCTAssertTrue(visible("Apple Pay").exists)
