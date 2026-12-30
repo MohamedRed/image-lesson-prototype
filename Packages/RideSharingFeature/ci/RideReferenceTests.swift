@@ -15,9 +15,10 @@ final class RideReferenceTests: XCTestCase {
     private func waitForDestination() {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "Rider app did not reach the foreground")
         XCTAssertTrue(visible("Where to?").exists)
-        let destination = visible("Union Square", prefix: true)
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: destination)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed, "Union Square was not hittable")
+    }
+
+    private var unionSquare: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@", "Union Square")).firstMatch
     }
 
     private func capture(_ name: String) {
@@ -29,7 +30,13 @@ final class RideReferenceTests: XCTestCase {
     }
 
     private func choosePool() {
-        visible("Union Square", prefix: true).tap()
+        let destination = unionSquare
+        XCTAssertTrue(destination.waitForExistence(timeout: 20), "Missing Union Square button")
+        XCTAssertTrue(destination.isHittable, "Union Square button is not hittable")
+        let screen = app.frame
+        let target = CGPoint(x: screen.minX + screen.width * 150 / 402, y: screen.minY + screen.height * 726 / 874)
+        XCTAssertTrue(destination.frame.contains(target), "Union Square row missed its reference position")
+        destination.tap()
         visible("Pool", prefix: true).tap()
         XCTAssertTrue(visible(confirm).isHittable)
     }

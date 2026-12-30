@@ -1,8 +1,6 @@
 import SwiftUI
 
 public struct LiiveListRow<Leading: View, Trailing: View>: View {
-    @GestureState private var isPressed = false
-
     let title: String
     var subtitle: String?
     var value: String?
@@ -33,6 +31,17 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
     }
 
     public var body: some View {
+        if let action {
+            Button(action: action) { row }
+                .buttonStyle(LiiveListRowButtonStyle())
+                .accessibilityLabel(Text(title))
+                .accessibilityValue(Text([subtitle, value].compactMap { $0 }.joined(separator: ", ")))
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         VStack(spacing: 0) {
             HStack(spacing: LiiveListRowLayout.rowSpacing) {
                 leading
@@ -69,7 +78,6 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
             .padding(.horizontal, LiiveListRowLayout.horizontalPadding)
             .padding(.vertical, LiiveListRowLayout.verticalPadding)
             .frame(minHeight: LiiveSpacing.touchMin)
-            .background(action != nil && isPressed ? LiiveColor.fillQuaternary : Color.clear)
             if divider {
                 Rectangle()
                     .fill(LiiveColor.separator)
@@ -77,14 +85,14 @@ public struct LiiveListRow<Leading: View, Trailing: View>: View {
             }
         }
         .contentShape(Rectangle())
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .updating($isPressed) { _, state, _ in
-                    state = action != nil
-                }
-        )
-        .animation(.easeOut(duration: LiiveMotion.fast), value: isPressed)
-        .onTapGesture { action?() }
+    }
+}
+
+private struct LiiveListRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? LiiveColor.fillQuaternary : Color.clear)
+            .animation(.easeOut(duration: LiiveMotion.fast), value: configuration.isPressed)
     }
 }
 
