@@ -13,7 +13,8 @@ grep -Fq 'bindRideService(service: MockRideService)' android/app/src/main/java/c
 python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/ride-python" Pillow==12.2.0
 sdkmanager "platform-tools" "emulator" "$image"
 echo no | avdmanager create avd --name liive_ride --package "$image"
-emulator @liive_ride -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim \
+# Use the emulator's explicit software CPU mode without changing runner permissions.
+ANDROID_I_WANT_MY_TCG=yes emulator @liive_ride -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim \
   -accel off -gpu software -camera-back none -camera-front none > "$RUNNER_TEMP/ride-emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
@@ -25,6 +26,9 @@ for _ in {1..300}; do
   fi
   if [[ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then
     break
+  fi
+  if (( _ % 30 == 0 )); then
+    echo "Waiting for software Android boot ($(( _ * 2 ))s)"
   fi
   sleep 2
 done
