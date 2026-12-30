@@ -88,6 +88,93 @@ def destination_accent(image):
     return round(longest * 402 / width)
 
 
+# Small regions restrict each measurement to one UI element. Coordinates use
+# the unframed 402 × 874 viewport. The returned bounds exclude antialiasing.
+def aqua(r, g, b):
+    return r < 140 and g > 155 and b > 140 and g - r > 70
+
+
+def coral(r, g, b):
+    return r > 210 and g < 143 and b < 160
+
+
+def white(r, g, b):
+    return min(r, g, b) > 160
+
+
+def mint(r, g, b):
+    return r < 120 and g > 145 and b < 170 and g - b > 36
+
+
+def amber(r, g, b):
+    return r > 184 and g > 130 and b < 132 and r - b > 90
+
+
+def danger_text(r, g, b):
+    return r > 125 and r - g > 55 and r - b > 48
+
+
+sos = ("SOS", (320, 100, 399, 185), coral)
+enroute = [
+    sos,
+    ("avatar", (10, 487, 98, 592), aqua),
+    ("stars", (100, 492, 242, 590), amber),
+    ("ETA", (235, 493, 323, 577), aqua),
+    ("cancel-ride", (206, 749, 390, 844), danger_text),
+]
+controls = {
+    "01": [
+        ("where-to", (10, 450, 225, 501), white),
+        ("union-square", (70, 692, 335, 752), white),
+    ],
+    "02": [
+        ("options-title", (50, 222, 300, 263), white),
+        ("pool", (5, 283, 397, 371), aqua),
+        ("confirm", (0, 758, 402, 846), aqua),
+    ],
+    "03": [sos, ("matching-title", (45, 616, 357, 668), white)],
+    "04": enroute + [("car", (110, 379, 191, 417), white)],
+    "05": enroute + [("car", (160, 205, 260, 268), white)],
+    "06": [
+        ("arrived", (0, 352, 60, 413), mint),
+        ("pay", (0, 720, 402, 814), aqua),
+    ],
+    "07": [
+        ("flag", (140, 590, 260, 685), mint),
+        ("receipt-title", (38, 681, 364, 727), white),
+        ("done", (0, 758, 402, 846), aqua),
+    ],
+    "08": [
+        ("alert-title", (68, 313, 334, 367), white),
+        ("emergency", (48, 421, 354, 506), coral),
+        ("cancel", (112, 504, 290, 555), aqua),
+    ],
+}
+
+
+def bounds(image, region, match):
+    width, height = image.size
+    pixels = image.load()
+    x0, y0, x1, y1 = region
+    left, top, right, bottom = width, height, 0, 0
+    for y in range(round(y0 * height / 874), round(y1 * height / 874)):
+        for x in range(round(x0 * width / 402), round(x1 * width / 402)):
+            if match(*pixels[x, y][:3]):
+                left, top = min(left, x), min(top, y)
+                right, bottom = max(right, x + 1), max(bottom, y + 1)
+    if not right:
+        return None
+    return (round(left * 402 / width), round(top * 874 / height),
+            round(right * 402 / width), round(bottom * 874 / height))
+
+
+def report_controls(name, reference, actual):
+    for label, region, match in controls[name[:2]]:
+        expected = bounds(reference, region, match)
+        observed = bounds(actual, region, match)
+        print(f"Bounds {name} {label} actual={observed} reference={expected}")
+
+
 def measure(directory, platform):
     from PIL import Image
 
@@ -107,6 +194,7 @@ def measure(directory, platform):
             target = panel_top(reference, dialog)
             result = panel_top(actual, dialog, platform)
             print(f"Geometry {name} top={result}{unit} reference={target}{unit} delta={result - target}{unit}")
+            report_controls(name, reference, actual)
             # The live Android system navigation inset varies with the emulator profile.
             if platform != "android" and abs(result - target) > 4:
                 issues.append(f"{name}: sheet or dialog displaced by more than 4{unit}")

@@ -3,11 +3,20 @@ package com.liive.ride
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View.MeasureSpec
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.platform.ComposeView
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -37,25 +46,10 @@ class RideComposeSnapshotsTest {
                 "08-sos-confirmation" to sos
             )
         }
-        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        try {
-            val activity = controller.get()
-            activity.enableEdgeToEdge()
-            val density = activity.resources.displayMetrics.density
-            check(density == 2f)
-            val width = (402 * density).toInt()
-            val height = (874 * density).toInt()
+        withSurface { activity ->
             for ((name, state) in screens) {
-                val view = ComposeView(activity)
-                activity.setContentView(view)
-                view.setContent { RideAppContent(state = state, onEvent = {}, darkTheme = true) }
-                // Use the initial layout. Idle processing would drive looping animations.
-                view.measure(
-                    MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
-                )
-                view.layout(0, 0, width, height)
-                val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                val view = activity.render(state) {}
+                val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))
                 File(output, "$name.png").outputStream().use {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
@@ -63,6 +57,100 @@ class RideComposeSnapshotsTest {
                 image.recycle()
                 view.disposeComposition()
             }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test(timeout = 120_000)
+    fun poolControlsRespondAtReferenceCoordinates() = withSurface { activity ->
+        val dispatcher = StandardTestDispatcher()
+        val clock = dispatcher.scheduler
+        Dispatchers.setMain(dispatcher)
+        try {
+            val store = RideStateStore(activity)
+            val model = RideViewModel(store, MockRideService())
+            fun phase(expected: RidePhase) {
+                assertEquals(expected, model.state.value.phase)
+                assertEquals(expected, store.read().phase)
+            }
+
+            // Recreate the surface from the real view model between taps. No clock-driven
+            // animations or synthetic RideEvents are needed for these hit tests.
+            fun tap(x: Int, y: Int) {
+                val view = activity.render(model.state.value, model::onEvent)
+                val down = SystemClock.uptimeMillis()
+                try {
+                    for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                        val event = MotionEvent.obtain(down, down, action, x * 2f, y * 2f, 0)
+                        try {
+                            event.source = InputDevice.SOURCE_TOUCHSCREEN
+                            check(view.dispatchTouchEvent(event)) { "No touch target at $x, $y" }
+                        } finally {
+                            event.recycle()
+                        }
+                    }
+                    clock.runCurrent()
+                } finally {
+                    view.disposeComposition()
+                }
+            }
+
+            phase(RidePhase.Destination)
+            tap(150, 726)
+            phase(RidePhase.Options)
+            assertEquals(RideFixtures.unionSquare, store.read().destination)
+            assertEquals(RideTier.Premium, store.read().config.tier)
+            tap(150, 331)
+            assertEquals(RideTier.Pool, store.read().config.tier)
+            tap(201, 799)
+            phase(RidePhase.Matching)
+            assertEquals("ride_mock_001", store.read().activeSession?.id)
+            clock.advanceTimeBy(RideFlowTiming.MatchingDelayMs + 3_520L)
+            clock.runCurrent()
+            phase(RidePhase.Enroute)
+            assertEquals(RidePreviewStates.compact.carProgress, store.read().carProgress, 0.01f)
+
+            tap(359, 143)
+            check(model.state.value.sosPresented)
+            tap(201, 526)
+            check(!model.state.value.sosPresented)
+            phase(RidePhase.Enroute)
+            clock.advanceTimeBy(4_720L)
+            clock.runCurrent()
+            assertEquals(RidePreviewStates.expanded.carProgress, store.read().carProgress, 0.01f)
+            clock.advanceUntilIdle()
+            phase(RidePhase.Complete)
+            check(!store.read().paid)
+            tap(201, 767)
+            check(store.read().paid)
+            tap(201, 799)
+            phase(RidePhase.Destination)
+            check(!store.read().paid)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    private fun ComponentActivity.render(state: RideUiState, onEvent: (RideEvent) -> Unit): ComposeView {
+        val view = ComposeView(this)
+        setContentView(view)
+        view.setContent { RideAppContent(state = state, onEvent = onEvent, darkTheme = true) }
+        // Use the initial layout. Idle processing would drive looping animations.
+        view.measure(
+            MeasureSpec.makeMeasureSpec(804, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(1748, MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        return view
+    }
+
+    private fun withSurface(block: (ComponentActivity) -> Unit) {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            activity.enableEdgeToEdge()
+            check(activity.resources.displayMetrics.density == 2f)
+            block(activity)
         } finally {
             controller.pause().stop().destroy()
         }
