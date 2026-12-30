@@ -38,5 +38,15 @@ adb -s "$serial" shell wm density 320
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
 adb -s "$serial" install "$RUNNER_TEMP/ride-apk/app-debug.apk"
-android/scripts/capture-liive-ride-screenshots.sh --serial "$serial" --skip-build --reference-flow --out "$out"
+if ! android/scripts/capture-liive-ride-screenshots.sh --serial "$serial" --skip-build --reference-flow --out "$out"; then
+  if [[ -s "$out/diagnostic-timeout.png" ]]; then
+    PYTHONPATH="$RUNNER_TEMP/ride-python" python3 - "$out/diagnostic-timeout.png" <<'PY'
+from PIL import Image
+import sys
+image = Image.open(sys.argv[1])
+print("Timeout frame dimensions:", image.size)
+PY
+  fi
+  exit 1
+fi
 PYTHONPATH="$RUNNER_TEMP/ride-python" python3 scripts/ride-sharing/measure-reference.py "$out" android

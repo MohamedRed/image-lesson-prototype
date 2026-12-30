@@ -101,7 +101,14 @@ dump_ui() {
   local dump="$1"
   local raw="$dump.raw"
   mkdir -p "$(dirname "$dump")"
-  adb_device exec-out uiautomator dump /dev/tty > "$raw" || return 1
+  if [[ "$REFERENCE_FLOW" == 1 ]]; then
+    # exec-out has no controlling terminal. Read the file written by UIAutomator.
+    local remote="/data/local/tmp/liive-ride-$-$RANDOM.xml"
+    adb_device shell uiautomator dump "$remote" >/dev/null || return 1
+    adb_device exec-out cat "$remote" > "$raw" || return 1
+  else
+    adb_device exec-out uiautomator dump /dev/tty > "$raw" || return 1
+  fi
   python3 - "$raw" "$dump" <<'PY'
 import sys
 from pathlib import Path
@@ -133,7 +140,11 @@ for node in root.iter("node"):
     ]
     if node.get("package") != "com.liive.ride":
         continue
-    if any((needle == value.lower() if sys.argv[3] == "1" else needle in value.lower()) for value in haystacks):
+    if sys.argv[3] == "1":
+        matched = any(needle == line.strip().lower() for value in haystacks for line in value.splitlines())
+    else:
+        matched = any(needle in value.lower() for value in haystacks)
+    if matched:
         match = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
         if match:
             x1, y1, x2, y2 = map(int, match.groups())
@@ -146,12 +157,28 @@ PY
 wait_for_text() {
   local needle="$1"
   local dump="$OUT_DIR/ui.xml"
-  for _ in {1..60}; do
+  local attempt retries=60
+  if [[ "$REFERENCE_FLOW" == 1 ]]; then retries=6; fi
+  for ((attempt=0; attempt<retries; ++attempt)); do
     if dump_ui "$dump" && [[ -n "$(find_text_xy "$dump" "$needle")" ]]; then
       return 0
     fi
     sleep 1
   done
+  if [[ "$REFERENCE_FLOW" == 1 ]]; then
+    capture "diagnostic-timeout"
+    if [[ -s "$dump" ]]; then
+      python3 - "$dump" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+nodes = list(ET.parse(sys.argv[1]).iter("node"))
+print("UI nodes:", len(nodes), "rider nodes:", sum(n.get("package") == "com.liive.ride" for n in nodes))
+print("Visible packages:", sorted(set(n.get("package", "") for n in nodes)))
+PY
+    else
+      echo "No readable accessibility hierarchy"
+    fi
+  fi
   echo "Timed out waiting for text/content-desc containing '$needle'." >&2
   return 1
 }
@@ -159,7 +186,7 @@ wait_for_text() {
 tap_text() {
   local needle="$1"
   local dump="$OUT_DIR/ui.xml"
-  wait_for_text "$needle"
+  if [[ "${2:-}" != "--current" ]]; then wait_for_text "$needle"; fi
   local xy
   xy="$(find_text_xy "$dump" "$needle")"
   if [[ -z "$xy" ]]; then
@@ -187,7 +214,11 @@ fi
 if [[ "$REFERENCE_FLOW" == 0 ]]; then
   adb_device shell pm clear "$PACKAGE" >/dev/null
 fi
-adb_device shell am start -n "$ACTIVITY" >/dev/null
+if [[ "$REFERENCE_FLOW" == 1 ]]; then
+  adb_device shell am start -W -n "$ACTIVITY"
+else
+  adb_device shell am start -n "$ACTIVITY" >/dev/null
+fi
 wait_for_text "Where to?"
 capture "01-destination"
 
@@ -204,7 +235,7 @@ if [[ "$REFERENCE_FLOW" == 1 ]]; then
 
   select_pool
   capture "02-options-pool"
-  tap_text 'Confirm Pickup · $9.50'
+  tap_text 'Confirm Pickup · $9.50' --current
   await_ride Matching
   sleep 0.6
   capture "03-matching"
@@ -215,15 +246,17 @@ if [[ "$REFERENCE_FLOW" == 1 ]]; then
   await_ride Complete
   wait_for_text 'Pay $9.50'
   capture "06-payment"
-  tap_text 'Pay $9.50'
+  tap_text 'Pay $9.50' --current
   wait_for_text "Thanks for riding"
   capture "07-receipt"
 
   tap_text "Done"
   select_pool
-  tap_text 'Confirm Pickup · $9.50'
+  tap_text 'Confirm Pickup · $9.50' --current
+  await_ride Matching
+  wait_for_text "Emergency SOS"
   await_ride Enroute
-  tap_text "Emergency SOS"
+  tap_text "Emergency SOS" --current
   wait_for_text "Emergency Alert"
   capture "08-sos-confirmation"
   tap_text "Cancel"
