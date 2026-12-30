@@ -18,7 +18,7 @@ enum SnapshotGeometry {
     static func measure(_ image: NSBitmapImageRep, filename: String) throws -> String {
         let name = filename.replacingOccurrences(of: "-dark.png", with: "")
         guard let target = referenceTop[name] else { throw MeasurementError.unknownReference(name) }
-        let columns = stride(from: 0, to: image.pixelsWide, by: 8)
+        let columns = Array(stride(from: 0, to: image.pixelsWide, by: 8))
         let threshold = columns.count * 57 / 100
         let scale = Double(image.pixelsHigh) / 874
         let requiredRows = Int(ceil(4 * scale))
