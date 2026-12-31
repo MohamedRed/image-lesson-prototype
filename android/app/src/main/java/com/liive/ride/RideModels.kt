@@ -24,7 +24,7 @@ enum class RideTier(
 ) {
     Pool("Pool", RideIcons.Group, "Share · may transfer once", RidePricing.PoolFare, "12 min", true),
     Premium("Premium", RideIcons.Car, "Private · direct route", RidePricing.PremiumFare, "8 min", false),
-    Exclusive("Exclusive", RideIcons.Star, "Top-rated · luxury", RidePricing.ExclusiveFare, "7 min", false),
+    Exclusive("Exclusive", RideIcons.StarOutline, "Top-rated · luxury", RidePricing.ExclusiveFare, "7 min", false),
 }
 
 data class RideConfig(

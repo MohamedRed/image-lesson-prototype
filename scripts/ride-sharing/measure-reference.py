@@ -1,9 +1,8 @@
 """Measure native screenshots against the bezel-cropped Liive Ride reference JPGs."""
-from itertools import groupby
 from pathlib import Path
 import sys
 
-from marker_outline import car_bounds
+from marker_outline import car_bounds, destination_accent
 from screen_differences import screen_differences
 
 
@@ -75,22 +74,6 @@ def pin_center(image, kind):
     return tuple(round(sum(axis) / len(rows)) for axis in zip(*rows))
 
 
-def destination_accent(image):
-    """Width of the coral rule under Union Square, excluding the pin and SOS."""
-    width, height = image.size
-    pixels = image.load()
-    longest = 0
-    for y in range(round(height * 0.20), round(height * 0.26)):
-        row = []
-        for x in range(round(width * 0.39), round(width * 0.83)):
-            r, g, b = pixels[x, y][:3]
-            row.append(r > 120 and r > 1.45 * g and r > 1.4 * b)
-        for coral, group in groupby(row):
-            if coral:
-                longest = max(longest, sum(group))
-    return round(longest * 402 / width)
-
-
 # Small regions restrict each measurement to one UI element. Coordinates use
 # the unframed 402 × 874 viewport. The returned bounds exclude antialiasing.
 def aqua(r, g, b):
@@ -158,6 +141,13 @@ controls = {
         destination_tip,
         ("options-title", (50, 222, 300, 263), white),
         ("pool", (5, 283, 397, 371), aqua),
+        ("pool-name", (75, 308, 130, 332), white),
+        ("pool-legs", (128, 306, 184, 333), amber),
+        ("pool-fare", (268, 308, 378, 332), white),
+        ("premium-name", (75, 388, 209, 412), white),
+        ("premium-fare", (268, 388, 378, 412), white),
+        ("exclusive-name", (75, 468, 209, 492), white),
+        ("exclusive-fare", (268, 468, 378, 492), white),
         ("pool-detail", (75, 333, 300, 363), secondary_text),
         ("premium-detail", (75, 411, 300, 443), secondary_text),
         ("exclusive-detail", (75, 491, 300, 521), secondary_text),

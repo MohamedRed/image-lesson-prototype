@@ -27,6 +27,7 @@ object RideIcons {
     val Search = R.drawable.ic_liive_search
     val Shield = R.drawable.ic_liive_shield
     val Star = R.drawable.ic_liive_star
+    val StarOutline = R.drawable.ic_liive_star_outline
     val SwapHoriz = R.drawable.ic_liive_swap_horiz
     val Walk = R.drawable.ic_liive_walk
     val Work = R.drawable.ic_liive_work

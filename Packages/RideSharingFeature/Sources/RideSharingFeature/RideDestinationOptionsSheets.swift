@@ -167,7 +167,7 @@ private struct RideTierRow: View {
         Button(action: action) {
             HStack(spacing: RideSheetLayout.headerBottomPadding) {
                 LiiveIconCircle(systemName: tier.systemImage, color: isSelected ? .accent : .neutral)
-                VStack(alignment: .leading, spacing: RideSheetLayout.compactGap + RideSheetLayout.compactGap / 2) {
+                VStack(alignment: .leading, spacing: RideSheetLayout.stackedSpacing) {
                     HStack(spacing: RideSheetLayout.inlineGap) {
                         Text(tier.name)
                             .font(LiiveFont.headline)
@@ -177,22 +177,26 @@ private struct RideTierRow: View {
                             LiiveBadge("2 legs", color: .warning)
                         }
                     }
+                    .frame(minHeight: LiiveLineHeight.body)
                     Text(tier.detail)
                         .font(LiiveFont.footnote)
                         .tracking(LiiveFont.Tracking.inherited)
                         .foregroundColor(LiiveColor.textSecondary)
+                        .frame(minHeight: LiiveLineHeight.body)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: RideSheetLayout.compactGap) {
+                VStack(alignment: .trailing, spacing: RideSheetLayout.stackedSpacing) {
                     Text(tier.price.ridePrice)
                         .font(LiiveFont.headline.monospacedDigit())
                         .tracking(LiiveFont.Tracking.inherited)
                         .fontWeight(.bold)
                         .foregroundColor(LiiveColor.text)
+                        .frame(minHeight: LiiveLineHeight.body)
                     Text(tier.eta)
                         .font(LiiveFont.caption1.monospacedDigit())
                         .tracking(LiiveFont.Tracking.inherited)
                         .foregroundColor(LiiveColor.textSecondary)
+                        .frame(minHeight: LiiveLineHeight.body)
                 }
             }
             .padding(RideSheetLayout.tierRowPadding)

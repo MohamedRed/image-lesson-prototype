@@ -1,4 +1,5 @@
-"""Isolate a continuous white map-pin outline from icons and nearby captions."""
+"""Measure the visible outlines of Liive Ride map markers and captions."""
+from itertools import groupby
 
 
 def car_bounds(image, region, match):
@@ -38,3 +39,19 @@ def car_bounds(image, region, match):
             largest = (round(left * 402 / width), round(top * 874 / height),
                        round((right + 1) * 402 / width), round((bottom + 1) * 874 / height))
     return largest
+
+
+def destination_accent(image):
+    """Width of the coral rule under Union Square, excluding the pin and SOS."""
+    width, height = image.size
+    pixels = image.load()
+    longest = 0
+    for y in range(round(height * 0.20), round(height * 0.26)):
+        row = []
+        for x in range(round(width * 0.39), round(width * 0.83)):
+            r, g, b = pixels[x, y][:3]
+            row.append(r > 120 and r > 1.45 * g and r > 1.4 * b)
+        for coral, group in groupby(row):
+            if coral:
+                longest = max(longest, sum(group))
+    return round(longest * 402 / width)
